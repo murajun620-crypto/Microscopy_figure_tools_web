@@ -1,4 +1,4 @@
-import { LIMITS, validateSettings, validateSize } from './core.js?v=f1d1856b1b31';
+import { LIMITS, validateSettings, validateSize } from './core.js?v=studio-fonts-1';
 import {identifyManifest} from './mifito-sync.mjs?v=79b671978f24';
 
 // A small UTF-8 manifest followed by unchanged original file bytes. No base64,
@@ -45,13 +45,18 @@ export async function createProject(items, activeIndex, ui) {
     images.push({figureStudioImageId:item.figureStudioImageId||item.id||crypto.randomUUID(),name:item.name,type:item.file.type,bytes:item.file.size,lastModified:item.file.lastModified ?? 0,width:item.width,height:item.height,enabled:item.enabled,settings:structuredClone(item.settings),sha256:await digest(item.file)});
   }
   const data = {application:'MiFiTo',version:1,activeIndex,ui:{...structuredClone(ui),figureStudioProjectId:ui.figureStudioProjectId||crypto.randomUUID()},images};
+  return packProject(data,items.map(item=>item.file));
+}
+
+export async function packProject(data,files) {
   validateManifest(data);
+  if(files.length!==data.images.length||files.some((file,index)=>file.size!==data.images[index].bytes))fail();
   await identifyManifest(data);
   const manifest = new TextEncoder().encode(JSON.stringify(data));
   if (manifest.length > MANIFEST_LIMIT) throw new Error('プロジェクトの設定が大きすぎます。');
   const header = new Uint8Array(HEADER_BYTES); header.set(MAGIC);
   new DataView(header.buffer).setUint32(MAGIC.length,manifest.length,true);
-  return new Blob([header,manifest,...items.map(item=>item.file)],{type:'application/octet-stream'});
+  return new Blob([header,manifest,...files],{type:'application/octet-stream'});
 }
 
 export async function readProject(blob) {

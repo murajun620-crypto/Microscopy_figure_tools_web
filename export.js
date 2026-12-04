@@ -4,7 +4,7 @@ import { copy, outputMetrics, pyRound, relativeCrop, serializeProject, uniqueNam
 import { numberedLabel } from './label-numbering.js?v=f1d1856b1b31';
 import {panelLabels} from './panel-labels.js?v=ffbc761e0d41';
 import { canvasBlob, decodeImage, encodeTiff, loadScript, releaseImage } from './io.js?v=f1d1856b1b31';
-import { buildPlan, renderCanvas, renderRaster, renderSvg, prepareFigureText } from './render.js?v=b8d5735b8ae1';
+import { buildPlan, renderCanvas, renderRaster, renderSvg, prepareFigureText } from './render.js?v=studio-fonts-1';
 import { inlinePlain } from './inline-text.js?v=79b671978f24';
 import { pngWithDpi } from './png.js?v=79b671978f24';
 import { jpegWithDpi } from './jpeg.js?v=79b671978f24';

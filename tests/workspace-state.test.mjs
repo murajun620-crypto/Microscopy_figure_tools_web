@@ -5,6 +5,8 @@ import {defaultSettings,validateSettings,validateCrop,History,LIMITS} from '../c
 import {SettingsTransactions} from '../crop-workflow.js';
 import {workspaceSnapshot} from '../work-state.js';
 import {MIN_ZOOM,MAX_ZOOM} from '../zoom.js';
+import {portableFileLink} from '../project-file-links.mjs';
+import {PRIMARY_LABEL_ID} from '../panel-labels.js';
 
 const source=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8');
 const helpers=source.slice(source.indexOf('const workspaceTableFields='),source.indexOf('window.FigureStudioWorkspaceState='));
@@ -24,7 +26,7 @@ function environment(data){
  const document={activeElement:null,addEventListener(){},querySelectorAll(selector){if(selector.startsWith('input'))return inputs;if(selector==='details'||selector==='details[id]')return details;if(selector==='dialog[id]')return [{id:'annotationEditor'}];if(selector==='dialog[open]')return [];return [];}};
  return {$:id=>elements.get(id),document,LIMITS,SUPPORTED:/\.(png|jpe?g|bmp|svg|tiff?)$/i,validateSettings,validateCrop,defaultSettings,buildPlan(){},context:{},MIN_ZOOM,MAX_ZOOM,projectLabelControls,
   items:data.items,current:data.items[0],projectUI:()=>data.ui,workspaceSnapshot,settingsTransactions:data.transactions,workSaveState:{checkpoint:null},projectHandle:null,projectName:'original.mifito',saveDirectory:null,pendingCrop:null,measurement:null,measurementStart:null,previewRaw:false,tool:'move',previewMode:'single',mapEstimate:null,recentColors:[],annotationUI,saveBatch:false,figureBridgeBaseline:data.baseline,
-  inputs,details};
+  inputs,details,projectFileLink:null,studioWorkFolderWatch:null,selectedPanelLabelId:PRIMARY_LABEL_ID,portableFileLink};
 }
 function compile(env){const keys=Object.keys(env);return new Function(...keys,`${helpers}\n${captureSource}\nreturn {validate:validateMiFiToWorkspaceState,strip:stripWorkspaceHandles,capture:captureUpdateSession,signature:figureWorkspaceSignature,checkRaw:checkWorkspaceRawInputs};`)(...keys.map(key=>env[key]));}
 async function snapshot(data=fixture()){

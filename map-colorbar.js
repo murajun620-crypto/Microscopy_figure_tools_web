@@ -1,4 +1,5 @@
 // Palette provenance and reference definitions: COLORBAR_PALETTES.md.
+import {ANNOTATION_FONTS} from './annotations.js?v=studio-fonts-1';
 const palette=(id,name,colors)=>({id,name,stops:colors.map((color,i)=>({position:i/(colors.length-1),color}))});
 export const MAP_PALETTES=[
   {"id":"gwyddion","name":"Gwyddion.net（黒・茶・金・白）","stops":[{"position":0.0,"color":"#000000"},{"position":0.344671,"color":"#a8280f"},{"position":0.687075,"color":"#f3c25d"},{"position":1.0,"color":"#ffffff"}]},
@@ -29,7 +30,7 @@ export function validateMapColorbar(raw){
   const customPalette=s.customPalette===null?null:validateMapPalette(s.customPalette);
   if(s.palette==='custom'&&!customPalette)bad();
   if(!(s.max>s.min)||!Number.isInteger(s.ticks)||!Number.isInteger(s.digits))bad();
-  return {visible:bool(s.visible),side:choice(s.side,['right','bottom','top','left']),palette:choice(s.palette,[...MAP_PALETTES.map(p=>p.id),'custom']),customPalette,reverse:bool(s.reverse),lengthPercent:num(s.lengthPercent,10,100),widthPercent:num(s.widthPercent,.1,30),gapPercent:num(s.gapPercent,0,20),labelGapPercent:num(s.labelGapPercent,0,20),titleGapPercent:s.titleGapPercent===null?null:num(s.titleGapPercent,0,20),min:num(s.min,-1e15,1e15),max:num(s.max,-1e15,1e15),title:str(s.title,100),unit:str(s.unit,30),style:choice(s.style,['full','unit','bar-only']),ticks:num(s.ticks,2,9),digits:num(s.digits,0,8),textColor:col(s.textColor),backgroundColor:col(s.backgroundColor),transparent:bool(s.transparent)};
+  return {visible:bool(s.visible),side:choice(s.side,['right','bottom','top','left']),palette:choice(s.palette,[...MAP_PALETTES.map(p=>p.id),'custom']),customPalette,reverse:bool(s.reverse),lengthPercent:num(s.lengthPercent,10,100),widthPercent:num(s.widthPercent,.1,30),gapPercent:num(s.gapPercent,0,20),labelGapPercent:num(s.labelGapPercent,0,20),titleGapPercent:s.titleGapPercent===null?null:num(s.titleGapPercent,0,20),min:num(s.min,-1e15,1e15),max:num(s.max,-1e15,1e15),title:str(s.title,100),unit:str(s.unit,30),style:choice(s.style,['full','unit','bar-only']),ticks:num(s.ticks,2,9),digits:num(s.digits,0,8),textColor:col(s.textColor),backgroundColor:col(s.backgroundColor),transparent:bool(s.transparent),...(s.fontFamily!==undefined?{fontFamily:choice(s.fontFamily,ANNOTATION_FONTS)}:{})};
 }
 export function mapStops(s){const stops=(s.palette==='custom'?s.customPalette:MAP_PALETTES.find(p=>p.id===s.palette)).stops;return s.reverse?[...stops].reverse().map(p=>({...p,position:1-p.position})):stops;}
 export function parseMapPalette(text,name='アップロード配色'){
@@ -72,7 +73,7 @@ export function extendMapPlan(plan,s,context){
   const fontSize=plan.barFontSize,pad=Math.max(2,short*.008),gap=short*s.gapPercent/100,labelGap=short*s.labelGapPercent/100,tick=Math.min(fontSize*.25,labelGap),textGap=Math.max(2,fontSize*.18);
   const show=s.style!=='bar-only',title=s.style==='full'?[s.title,s.unit?`(${s.unit})`:''].filter(Boolean).join(' '):s.style==='unit'?s.unit:'';
   const labels=show?Array.from({length:Math.trunc(s.ticks)},(_,i)=>{const t=i/(Math.trunc(s.ticks)-1);return {t,text:fmt(s.min+(s.max-s.min)*t,Math.trunc(s.digits))};}):[];
-  context.font=`${fontSize}px Arial`;
+  context.font=`${fontSize}px ${s.fontFamily||'Arial'}`;
   // Keep the same font as the scale-bar text. Wrap long names instead of shrinking.
   const titleLines=[];let line='';
   for(const char of title){if(line&&context.measureText(line+char).width>length){titleLines.push(line.trim());line='';}line+=char;}
@@ -143,11 +144,11 @@ export function paintMapColorbar(c,plan){
   for(const s of b.stops)gradient.addColorStop(s.position,s.color);
   c.fillStyle=gradient;c.fillRect(r.x,r.y,r.width,r.height);c.fillStyle=c.strokeStyle=b.textColor;c.lineWidth=b.lineWidth;
   for(const l of b.lines){c.beginPath();c.moveTo(l.x1,l.y1);c.lineTo(l.x2,l.y2);c.stroke();}
-  for(const t of b.texts){c.save();c.translate(t.x,t.y);c.rotate(t.rotation*Math.PI/180);c.font=`${t.size}px Arial, sans-serif`;c.textAlign=t.align;c.textBaseline='alphabetic';c.fillText(t.text,0,0);c.restore();}c.restore();
+  for(const t of b.texts){c.save();c.translate(t.x,t.y);c.rotate(t.rotation*Math.PI/180);c.font=`${t.size}px ${b.settings.fontFamily||'Arial'}, sans-serif`;c.textAlign=t.align;c.textBaseline='alphabetic';c.fillText(t.text,0,0);c.restore();}c.restore();
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 export function mapColorbarSvg(plan){
   const b=plan.mapColorbar;if(!b)return '';const r=b.rect;
   const vector=b.vertical?`x1="0" y1="${r.y+r.height}" x2="0" y2="${r.y}"`:`x1="${r.x}" y1="0" x2="${r.x+r.width}" y2="0"`;
-  return `<defs><linearGradient id="mifito-map" gradientUnits="userSpaceOnUse" ${vector}>${b.stops.map(s=>`<stop offset="${s.position}" stop-color="${s.color}"/>`).join('')}</linearGradient></defs><g fill="${b.textColor}" stroke="${b.textColor}" stroke-width="${b.lineWidth}"><rect x="${r.x}" y="${r.y}" width="${r.width}" height="${r.height}" fill="url(#mifito-map)" stroke="none"/>${b.lines.map(l=>`<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}"/>`).join('')}${b.texts.map(t=>`<text x="${t.x}" y="${t.y}" stroke="none" font-family="Arial, sans-serif" font-size="${t.size}" text-anchor="${{left:'start',right:'end',center:'middle'}[t.align]}" transform="rotate(${t.rotation} ${t.x} ${t.y})">${esc(t.text)}</text>`).join('')}</g>`;
+  return `<defs><linearGradient id="mifito-map" gradientUnits="userSpaceOnUse" ${vector}>${b.stops.map(s=>`<stop offset="${s.position}" stop-color="${s.color}"/>`).join('')}</linearGradient></defs><g fill="${b.textColor}" stroke="${b.textColor}" stroke-width="${b.lineWidth}"><rect x="${r.x}" y="${r.y}" width="${r.width}" height="${r.height}" fill="url(#mifito-map)" stroke="none"/>${b.lines.map(l=>`<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}"/>`).join('')}${b.texts.map(t=>`<text x="${t.x}" y="${t.y}" stroke="none" font-family="${esc(b.settings.fontFamily||'Arial')}, sans-serif" font-size="${t.size}" text-anchor="${{left:'start',right:'end',center:'middle'}[t.align]}" transform="rotate(${t.rotation} ${t.x} ${t.y})">${esc(t.text)}</text>`).join('')}</g>`;
 }

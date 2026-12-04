@@ -1,6 +1,6 @@
 // Coordinate and settings logic is independent of the DOM and image renderer.
-import { validateAnnotations, ANNOTATION_FONTS } from './annotations.js?v=5a795d503d07';
-import { defaultMapColorbar, validateMapColorbar } from './map-colorbar.js?v=f1d1856b1b31';
+import { validateAnnotations, ANNOTATION_FONTS } from './annotations.js?v=studio-fonts-1';
+import { defaultMapColorbar, validateMapColorbar } from './map-colorbar.js?v=studio-fonts-1';
 import {validateStudioSize} from './studio-size.mjs?v=5f27e729adf3';
 import {MAX_PANEL_LABELS} from './panel-labels.js?v=ffbc761e0d41';
 export const UNITS = { nm: 0.001, 'µm': 1, mm: 1000 };
@@ -162,6 +162,10 @@ export function validateSettings(value, width, height) {
     target.outsideTransparent = boolean(settings.outsideTransparent ?? value.output?.outsideTransparent ?? true);
     target.outsideColor = color(settings.outsideColor ?? value.output?.outsideColor ?? '#ffffff');
     if (name === 'scaleBar') {
+      if(settings.fontFamily!==undefined){
+        if(!ANNOTATION_FONTS.includes(settings.fontFamily))throw Error('スケールバーのフォントが不正です。');
+        target.fontFamily=settings.fontFamily;
+      }
       target.length = settings.length === null ? null : positive(settings.length, 'スケールバーの長さ');
       if (!Object.hasOwn(UNITS, settings.unit)) throw new Error('スケールバーの単位が不正です。');
       target.unit = settings.unit; target.thicknessPercent = numberRange(settings.thicknessPercent, 0.1, 10, '線の太さ'); target.showText = boolean(settings.showText);

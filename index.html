@@ -8,9 +8,9 @@
   <meta name="application-name" content="MiFiTo">
   <title>MiFiTo · Microscopy Figure Tools</title>
   <link rel="icon" type="image/svg+xml" href="./assets/mifito.svg">
-  <link rel="stylesheet" href="./styles.css?v=b8d5735b8ae1">
+  <link rel="stylesheet" href="./styles.css?v=28eb72d1ad1d">
   <link rel="stylesheet" href="./colors.css?v=unified-palette-1">
-  <script type="module" src="./release-loader.mjs?v=release-gate-1" data-release-app="mifito" data-release-version="1.9.39" data-release-build="b8d5735b8ae1" data-release-entry="./app.js?v=b8d5735b8ae1"></script>
+  <script type="module" src="./release-loader.mjs?v=release-gate-1" data-release-app="mifito" data-release-version="1.9.40" data-release-build="28eb72d1ad1d" data-release-entry="./app.js?v=28eb72d1ad1d"></script>
 </head>
 <body>
   <header class="app-header">
@@ -145,7 +145,7 @@
               <label id="labelFontPercentField" hidden title="トリミング後の画像の短辺を基準にした割合です。細長い画像ではpt指定をお使いください。">文字サイズ（短辺の%）<input id="labelFont" type="number" min="0.1" max="20" step="0.1" value="9" data-setting="panelLabel.fontPercent"></label>
             </div>
             <label>入力形式<select data-setting="panelLabel.textMode"><option value="auto">自動（$…$ を数式）</option><option value="tex">TeX数式</option><option value="plain">通常の文字</option></select></label>
-            <label>フォント<select data-setting="panelLabel.fontFamily"><option>Arial</option><option>Helvetica</option><option>Times New Roman</option><option>Georgia</option><option value="Yu Gothic">游ゴシック</option><option value="Meiryo">メイリオ</option><option>Courier New</option></select></label>
+            <label>フォント<select data-setting="panelLabel.fontFamily"><option>Arial</option><option>Helvetica</option><option>Times New Roman</option><option>Georgia</option><option value="Yu Gothic">游ゴシック</option><option value="Meiryo">メイリオ</option><option>Courier New</option><option>Liberation Sans</option><option>Noto Sans JP</option></select></label>
             <div class="field-row"><label class="check"><input type="checkbox" data-setting="panelLabel.bold">太字</label><label class="check"><input type="checkbox" data-setting="panelLabel.italic">斜体</label><label class="check"><input type="checkbox" data-setting="panelLabel.underline">下線</label></div>
             <p class="hint">Studioと同じTeX記法：$a_1$、$\frac{a}{b}$、$\micro$。文字列・補足文字は改行できます。</p>
             <label class="check"><input id="labelParentheses" type="checkbox" data-setting="panelLabel.parentheses" checked>ラベルに括弧を付ける</label>

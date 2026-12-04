@@ -1,9 +1,10 @@
 import {colorbarOnlyPlan} from './colorbar-only.mjs?v=5a795d503d07';
 import {richTextLayout,paintRichText,richTextSvg,prepareRichText} from './rich-text.mjs?v=5a795d503d07';
-import { clamp, formatLength, outputMetrics, pyRound, rasterMetrics, scaleBarPixels } from './core.js?v=f1d1856b1b31';
+import { clamp, formatLength, outputMetrics, pyRound, rasterMetrics, scaleBarPixels } from './core.js?v=studio-fonts-1';
 import { measurementLayout, annotationValue } from './annotations.js?v=5a795d503d07';
 import { paintMeasurements, measurementsSvg } from './annotation-render.js?v=5a795d503d07';
-import { extendMapPlan, paintMapColorbar, mapColorbarSvg } from './map-colorbar.js?v=f1d1856b1b31';
+import { extendMapPlan, paintMapColorbar, mapColorbarSvg } from './map-colorbar.js?v=studio-fonts-1';
+import {prepareStudioFamilies} from './studio-fonts.mjs?v=studio-fonts-1';
 import {studioSvgSize} from './studio-size.mjs?v=5f27e729adf3';
 import {panelLabels} from './panel-labels.js?v=ffbc761e0d41';
 
@@ -51,6 +52,7 @@ function textRuns(context, text, size, style={}) {
 }
 
 export async function prepareFigureText(settings){
+ await prepareStudioFamilies(settings);
  if(settings.output.content==='colorbar')return;
  const entries=[];
  for(const label of panelLabels(settings))if(label.visible){const [main,sub]=panelParts(label);for(const text of [main,sub])if(text)entries.push({...label,text:labelSource(text,label)});}
@@ -102,7 +104,7 @@ function buildPlanAtLabelSize(settings, context, strict, scale, includeLabel, la
   const tooWide=barWidth!==null&&barWidth>=width;
   if(tooWide){if(strict)throw new Error('スケールバーが画像の幅を超えています。長さを短くしてから保存してください。');warnings.push('トリミング済み：スケールバーが画像幅を超えるため表示していません。長さを短くしてください。');}
   if (barWidth!==null && !tooWide) {
-    const fontSize = barFontSize, m = metrics(context, `${lengthText(bar.length)} ${bar.unit}`, fontSize);
+    const fontSize = barFontSize, m = metrics(context, `${lengthText(bar.length)} ${bar.unit}`, fontSize,bar);
     const textWidth = bar.showText ? Math.max(m.advance, m.tightWidth) + Math.max(2, pyRound(fontSize * .12)) : 0;
     const textHeight = bar.showText ? m.height : 0, thickness = pixels(short, bar.thicknessPercent), gap = bar.showText ? pixels(short, bar.gapPercent, 0) : 0;
     const paddingX = Math.max(1, pyRound(fontSize * .2)), paddingTop = Math.max(1, pyRound(fontSize * .15)), paddingBottom = paddingTop + Math.max(1, pyRound(fontSize * .1));
@@ -122,7 +124,7 @@ function buildPlanAtLabelSize(settings, context, strict, scale, includeLabel, la
       backgroundRect:bar.background ? rect(cx-paddingX, cy-paddingTop, bgWidth,bgHeight) : null,
       barRect:rect(cx+Math.floor((contentWidth-barWidth)/2),barY,barWidth,thickness),
       // Center the visible glyphs on the bar, not the padded text allocation.
-      runs:bar.showText ? [{ text:`${lengthText(bar.length)} ${bar.unit}`, size:fontSize, x:cx+Math.floor((contentWidth-barWidth)/2)+barWidth/2-(m.left+m.right)/2, y:textY+m.ascent }] : [],
+      runs:bar.showText ? [{ text:`${lengthText(bar.length)} ${bar.unit}`, size:fontSize, fontFamily:bar.fontFamily, x:cx+Math.floor((contentWidth-barWidth)/2)+barWidth/2-(m.left+m.right)/2, y:textY+m.ascent }] : [],
       fontSize,barWidth,thickness,textWidth,textHeight,gap });
   } else if (bar.visible && !tooWide) warnings.push(settings.calibration ? 'スケールバーの長さを入力してください。' : '未校正：スケールバーは表示されません。');
   for (const [labelIndex, label] of panelLabels(settings).entries()) if (label.visible) {
@@ -212,7 +214,8 @@ export function renderSvg(source,settings,options={}) {
   elements.push(measurementsSvg(plan));
   elements.push(mapColorbarSvg(plan));
   const labelMarkup=studio&&plan.annotations.some(box=>box.kind==='panelLabel')?' data-mifito-panel-labels="1"':'';
-  const dimensions=studio?`width="${studio.widthMm}mm" height="${studio.heightMm}mm" data-mifito-body-width-mm="${studio.bodyWidthMm}" data-mifito-body-height-mm="${studio.bodyHeightMm}"${labelMarkup}`:`width="${metrics.widthCm}cm" height="${metrics.heightCm}cm"`;
+  const fontMarkup=studio&&['Liberation Sans','Noto Sans JP'].includes(settings.scaleBar.fontFamily)?` data-mifito-studio-font="${settings.scaleBar.fontFamily}"`:'';
+  const dimensions=studio?`width="${studio.widthMm}mm" height="${studio.heightMm}mm" data-mifito-body-width-mm="${studio.bodyWidthMm}" data-mifito-body-height-mm="${studio.bodyHeightMm}"${labelMarkup}${fontMarkup}`:`width="${metrics.widthCm}cm" height="${metrics.heightCm}cm"`;
   const physicalMetrics=studio?{...metrics,widthCm:studio.widthMm/10,heightCm:studio.heightMm/10,dpi:metrics.width/studio.widthMm*25.4}:metrics;
   return {markup:`<svg xmlns="http://www.w3.org/2000/svg" ${dimensions} viewBox="0 0 ${metrics.width} ${metrics.height}">${elements.join('')}</svg>`,metrics:physicalMetrics};
 }

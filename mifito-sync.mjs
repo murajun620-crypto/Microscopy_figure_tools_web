@@ -47,7 +47,7 @@ export async function readMifitoIdentity(blob,{includeSourceFileLink=false}={}){
  let data;try{data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await blob.slice(HEADER_BYTES,HEADER_BYTES+length).arrayBuffer()));}catch{fail();}
  if(HEADER_BYTES+length+validate(data)!==blob.size)fail();
  const identity=await identifyManifest(data);
- return includeSourceFileLink?{...identity,sourceFileLink:data.ui.sourceFileLink}:identity;
+ return includeSourceFileLink?{...identity,sourceFileLink:data.ui.sourceFileLink,...(id(data.ui.studioFontRevision)?{studioFontRevision:data.ui.studioFontRevision}:{})}:identity;
 }
 
 // A single-image acknowledgement cannot mark edits to other images as synced.

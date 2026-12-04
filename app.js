@@ -1,35 +1,36 @@
-import {createProjectFileLinks,portableFileLink,workFolderLookup} from './project-file-links.mjs?v=b8d5735b8ae1';
-import {chooseProjectFileAction} from './project-file-dialog.mjs?v=b8d5735b8ae1';
+import {createProjectFileLinks,portableFileLink,workFolderLookup} from './project-file-links.mjs?v=28eb72d1ad1d';
+import {chooseProjectFileAction} from './project-file-dialog.mjs?v=28eb72d1ad1d';
 import {studioSvgSize} from './studio-size.mjs?v=5f27e729adf3';
 import {onRichTextReady} from './rich-text.mjs?v=5a795d503d07';
+import {prepareStudioFamilies} from './studio-fonts.mjs?v=studio-fonts-1';
 import {createColorPanel} from './colors.mjs?v=unified-palette-1';
-import {setupFigureBridge,getFigureBridgeContext} from './bridge-host.mjs?v=b8d5735b8ae1';
+import {setupFigureBridge,getFigureBridgeContext} from './bridge-host.mjs?v=28eb72d1ad1d';
 import {createDirectSender,setupDirectSendButton} from './direct-transfer.mjs?v=workspace-update-v0715-2';
-import {readMifitoIdentity,mergeMifitoBaseline,createMifitoAcknowledgements} from './mifito-sync.mjs?v=b8d5735b8ae1';
+import {readMifitoIdentity,mergeMifitoBaseline,createMifitoAcknowledgements} from './mifito-sync.mjs?v=28eb72d1ad1d';
 import { compactHelp, documentSaver, filePickerOptions } from './ui-common.js?v=b307f808f67c';
-import { History, LIMITS, calibrationFromPoints, clamp, copy, cropFromPoints, cropPointer, defaultSettings, dimensionCrop, editCrop, fitCropAspect, parseProject, parseSession, positive, rasterMetrics, serializeProject, sessionProject, validateCrop, validateSettings, viewToImage } from './core.js?v=b8d5735b8ae1';
-import { SUPPORTED, canvasBlob, decodeImage, download, downloadAll, clearDownloads, releaseImage, thumbnail } from './io.js?v=b8d5735b8ae1';
-import { buildPlan, paint } from './render.js?v=b8d5735b8ae1';
-import { batchExport, exportImage } from './export.js?v=b8d5735b8ae1';
+import { History, LIMITS, calibrationFromPoints, clamp, copy, cropFromPoints, cropPointer, defaultSettings, dimensionCrop, editCrop, fitCropAspect, parseProject, parseSession, positive, rasterMetrics, serializeProject, sessionProject, validateCrop, validateSettings, viewToImage } from './core.js?v=28eb72d1ad1d';
+import { SUPPORTED, canvasBlob, decodeImage, download, downloadAll, clearDownloads, releaseImage, thumbnail } from './io.js?v=28eb72d1ad1d';
+import { buildPlan, paint } from './render.js?v=28eb72d1ad1d';
+import { batchExport, exportImage } from './export.js?v=28eb72d1ad1d';
 import { wheelZoom, zoomText, previewTile, MIN_ZOOM, MAX_ZOOM } from './zoom.js?v=b307f808f67c';
-import { ensureWritable, writeFile, readFolder, imagePickerOptions, directoryPickerOptions, rememberSourceDirectory, restoreExportFormats } from './save-files.js?v=b8d5735b8ae1';
-import { panelNumbering, numberedLabel, labelSequenceChanges } from './label-numbering.js?v=b8d5735b8ae1';
+import { ensureWritable, writeFile, readFolder, imagePickerOptions, directoryPickerOptions, rememberSourceDirectory, restoreExportFormats } from './save-files.js?v=28eb72d1ad1d';
+import { panelNumbering, numberedLabel, labelSequenceChanges } from './label-numbering.js?v=28eb72d1ad1d';
 import {MAX_PANEL_LABELS, PRIMARY_LABEL_ID, panelLabels, panelLabelId, findPanelLabel, nextLabelAnchor} from './panel-labels.js?v=ffbc761e0d41';
-import { createProject, readProject } from './project.js?v=b8d5735b8ae1';
-import { APP_VERSION, WorkSaveState, workspaceSnapshot } from './work-state.js?v=b8d5735b8ae1';
-import { cropConflicts, prepareCrop, SettingsTransactions } from './crop-workflow.js?v=b8d5735b8ae1';
-import { prepareScaleBar } from './bar-workflow.js?v=b8d5735b8ae1';
-import { prepareCalibration } from './calibration-workflow.js?v=b8d5735b8ae1';
-import { prepareMapRange, prepareMapDesign } from './map-workflow.js?v=b8d5735b8ae1';
-import { AppUpdater, APP_BUILD } from './app-update.js?v=b8d5735b8ae1';
-import { ImageOverview } from './overview.js?v=b8d5735b8ae1';
-import { ImageSettingsTable, prepareImageTableEdit } from './image-table.js?v=b8d5735b8ae1';
-import { SamplePicker } from './sample-picker.js?v=b8d5735b8ae1';
-import { sampleRaster, sampleSettings, SAMPLE_WIDTH, SAMPLE_HEIGHT, SAMPLES } from './samples.js?v=b8d5735b8ae1';
+import { createProject, readProject } from './project.js?v=28eb72d1ad1d';
+import { APP_VERSION, WorkSaveState, workspaceSnapshot } from './work-state.js?v=28eb72d1ad1d';
+import { cropConflicts, prepareCrop, SettingsTransactions } from './crop-workflow.js?v=28eb72d1ad1d';
+import { prepareScaleBar } from './bar-workflow.js?v=28eb72d1ad1d';
+import { prepareCalibration } from './calibration-workflow.js?v=28eb72d1ad1d';
+import { prepareMapRange, prepareMapDesign } from './map-workflow.js?v=28eb72d1ad1d';
+import { AppUpdater, APP_BUILD } from './app-update.js?v=28eb72d1ad1d';
+import { ImageOverview } from './overview.js?v=28eb72d1ad1d';
+import { ImageSettingsTable, prepareImageTableEdit } from './image-table.js?v=28eb72d1ad1d';
+import { SamplePicker } from './sample-picker.js?v=28eb72d1ad1d';
+import { sampleRaster, sampleSettings, SAMPLE_WIDTH, SAMPLE_HEIGHT, SAMPLES } from './samples.js?v=28eb72d1ad1d';
 import { AnnotationUI } from './annotation-ui.js?v=5a795d503d07';
 import { setupMovableDialogs, showDialog } from './movable-dialog.js?v=b307f808f67c';
-import { estimateSourcePalette } from './palette-estimation.js?v=b8d5735b8ae1';
-import { MAP_PALETTES, defaultMapColorbar, mapStops, paletteFromFile } from './map-colorbar.js?v=b8d5735b8ae1';
+import { estimateSourcePalette } from './palette-estimation.js?v=28eb72d1ad1d';
+import { MAP_PALETTES, defaultMapColorbar, mapStops, paletteFromFile } from './map-colorbar.js?v=28eb72d1ad1d';
 
 window.FigureAppRelease?.assertRunning({version:APP_VERSION,build:APP_BUILD});
 const $ = id => document.getElementById(id);
@@ -81,11 +82,12 @@ let wheelZoomFrame = 0, wheelZoomAnchor = null;
 let previewFrame = 0, spacePan = false, hoverPixel = null;
 let annotationUI=null,mapEstimate=null,appUpdater=null,imageOverview=null,imageTable=null,previewMode='single';
 const workSaveState=new WorkSaveState();
+let studioFontRevision;
 let workStateQueued=false, leaveGuardInstalled=false, projectSaving=false;
 $('appVersion').textContent=`v${APP_VERSION}`;
 $('appVersion').setAttribute('aria-label',`バージョン ${APP_VERSION}`);
 function projectUI() {
-  return {figureStudioProjectId,formats:[...document.querySelectorAll('[data-export-format]:checked')].map(input=>input.dataset.exportFormat),dpi:Number($('saveDpi').value),includeSettings:$('includeSettings').checked,colorMode:'simple',cropScope:$('cropScope').value,barScope:$('barScope').value,calibrationScope:$('calibrationScope').value,mapRangeScope:$('mapRangeScope').value,studioSizeScope:$('studioSizeAll').checked?'batch':'individual',labelScope:$('labelScope').value,labelApplySelected:$('labelApplySelected').checked,labelControls:Object.fromEntries(projectLabelControls.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]))};
+  return {figureStudioProjectId,...(studioFontRevision?{studioFontRevision}:{}),formats:[...document.querySelectorAll('[data-export-format]:checked')].map(input=>input.dataset.exportFormat),dpi:Number($('saveDpi').value),includeSettings:$('includeSettings').checked,colorMode:'simple',cropScope:$('cropScope').value,barScope:$('barScope').value,calibrationScope:$('calibrationScope').value,mapRangeScope:$('mapRangeScope').value,studioSizeScope:$('studioSizeAll').checked?'batch':'individual',labelScope:$('labelScope').value,labelApplySelected:$('labelApplySelected').checked,labelControls:Object.fromEntries(projectLabelControls.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]))};
 }
 function pendingInputEdit() {
   if(!current)return false;
@@ -1085,6 +1087,7 @@ function newProject(options={}){
   if(busy||projectSaving)return;
   const nextProjectId=crypto.randomUUID();
   try{prepareFigureStudioProjectReplacement(nextProjectId,options);}catch(error){notify(error.message,true);return;}
+  studioFontRevision=undefined;
   cancelWheelZoom();cancelAnimationFrame(previewFrame);previewFrame=0;
   annotationUI?.reset();
   for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
@@ -1180,6 +1183,7 @@ async function prepareSourceProjectSave({saveAs=false,host=window,choose=chooseP
       try{
         const hash=await target.write(blob),remembered=await target.remember(savedId,hash);
         const overwritten=!!target.handle&&(target.handle===projectHandle||(!target.saveAs&&!!projectName));
+        if(!target.saveAs&&target.handle)try{await workFolderWatch?.remember?.({projectId:savedId,name:target.name,handle:target.handle});}catch{/* The source is saved even if the folder cannot be resolved. */}
         prepareFigureStudioProjectReplacement(savedId);figureStudioProjectId=savedId;
         if(studioWorkFolderWatch)studioWorkFolderWatch.candidate=null;
         projectHandle=target.handle;projectName=target.name;projectFileLink=remembered.link;
@@ -1235,7 +1239,8 @@ async function restoreUpdateSession(saved){
   }catch(error){for(const item of restored)URL.revokeObjectURL(item.thumbnail);if(activeDecoded)releaseImage(activeDecoded.source);throw error;}
   annotationUI.reset();for(const item of items)URL.revokeObjectURL(item.thumbnail);
   items.splice(0,items.length,...restored);settingsTransactions.restore(saved.transactions);
-  figureStudioProjectId=saved.ui.figureStudioProjectId||crypto.randomUUID();figurePreviewCache.clear();figurePreviewProjectId='';
+  figureStudioProjectId=saved.ui.figureStudioProjectId||crypto.randomUUID();studioFontRevision=saved.ui.studioFontRevision;figurePreviewCache.clear();figurePreviewProjectId='';
+  for(const item of items)await prepareStudioFamilies(item.settings);
   for(const item of items)item.figureStudioImageId??=item.id;
   ({projectHandle,projectName,saveDirectory}=saved);projectFileLink=portableFileLink(saved.projectFileLink);
   if(!projectHandle&&projectName)projectHandle=await projectFiles.resolve({projectId:figureStudioProjectId,name:projectName,link:projectFileLink});
@@ -1291,6 +1296,7 @@ async function openProject(file,options={}){
   finally{projectVersionChecking=false;if(!appUpdater?.reloading)setBusy(wasBusy);}
   notify('プロジェクトを読み込んでいます…');
   const project=await readProject(file),restored=[];
+  for(const image of project.images)await prepareStudioFamilies(image.settings);
   let activeDecoded=null,fileTarget;
   try{
     for(const record of project.images){
@@ -1317,7 +1323,7 @@ async function openProject(file,options={}){
   }
   for(const item of items)URL.revokeObjectURL(item.thumbnail);
   items.splice(0,items.length,...restored);
-  figureStudioProjectId=project.ui.figureStudioProjectId;figurePreviewCache.clear();figurePreviewProjectId='';
+  figureStudioProjectId=project.ui.figureStudioProjectId;studioFontRevision=project.ui.studioFontRevision;figurePreviewCache.clear();figurePreviewProjectId='';
   clearDownloads();saveDirectory=null;previewRaw=false;$('zoomSelect').value='fit';
   projectHandle=fileTarget.handle;projectFileLink=fileTarget.link;
   projectName=fileTarget.name||file.name;
@@ -1614,14 +1620,14 @@ function clearStudioWorkFolderWatch(){
   studioWorkFolderWatch?.invalidate();
   studioWorkFolderWatch=null;
 }
-function watchStudioWorkFolder({editKey,sourceName,getWorkFolder,subscribeWorkFolder,findWorkFolderSource}){
+function watchStudioWorkFolder({editKey,sourceName,getWorkFolder,subscribeWorkFolder,findWorkFolderSource,rememberWorkFolderSource}){
   if(!editKey||typeof getWorkFolder!=='function'){clearStudioWorkFolderWatch();return;}
   const previous=studioWorkFolderWatch;
   const candidate=previous?.editKey===editKey?previous.candidate:null;
   if(candidate)previous.candidate=null;
   clearStudioWorkFolderWatch();
   let controller,refreshPending=false,pendingMatch=null;
-  const watch={editKey,candidate,directory:null,cancel:()=>controller?.abort(),unsubscribe:null};
+  const watch={editKey,candidate,directory:null,cancel:()=>controller?.abort(),unsubscribe:null,remember:rememberWorkFolderSource};
   watch.invalidate=()=>{
     const old=watch.candidate;watch.candidate=null;
     if(!projectHandle){projectFiles.setMatch(projectFileLink,null);scheduleWorkState();}
@@ -1639,6 +1645,7 @@ function watchStudioWorkFolder({editKey,sourceName,getWorkFolder,subscribeWorkFo
     controller=new AbortController();
     const {signal}=controller;
     const stillCurrent=()=>!signal.aborted&&matchesRoute()&&figureStudioProjectId===projectId&&projectName===editingName&&projectFileLink===link;
+    projectFiles.setMatch(link,'checking');scheduleWorkState();
     const readDirectory=async()=>{
       const directory=await getWorkFolder();
       if(!stillCurrent()||!directory)return null;
@@ -1654,15 +1661,15 @@ function watchStudioWorkFolder({editKey,sourceName,getWorkFolder,subscribeWorkFo
         match=workFolderLookup(await findWorkFolderSource({projectId,name},signal));
       }else{
         const directory=await readDirectory();
-        if(!directory)return;
-        match=workFolderLookup(await projectFiles.findInWorkFolder({projectId,name,link,sourceKey:editKey,directory,signal}));
+        if(directory)match=workFolderLookup(await projectFiles.findInWorkFolder({projectId,name,link,sourceKey:editKey,directory,signal}));
       }
-      if(!stillCurrent()||!match)return;
+      if(!stillCurrent())return;
+      if(!match){projectFiles.setMatch(link,null);scheduleWorkState();return;}
       pendingMatch={match,link,stillCurrent};
       watch.applyMatch();
       const matchStatus=await projectFiles.checkMatch({handle:projectHandle,lookup:match,link});
       if(stillCurrent()){projectFiles.setMatch(link,matchStatus);scheduleWorkState();}
-    })().catch(()=>{});
+    })().catch(()=>{if(stillCurrent()){projectFiles.setMatch(link,null);scheduleWorkState();}});
   };
   watch.getMatch=()=>{
     if(pendingMatch&&!pendingMatch.stillCurrent())pendingMatch=null;
@@ -1694,7 +1701,7 @@ figureStudioBridge=setupFigureBridge({
   async canReuseProject({project,imageId,editKey}){
     if(!current||!source||busy||projectSaving||pendingInputEdit()||drag||cropStart||measurementStart)return false;
     const identity=await readMifitoIdentity(project,{includeSourceFileLink:true});
-    if(identity.projectId!==figureStudioProjectId||imageId&&(!identity.images.some(image=>image.imageId===imageId)||!items.some(item=>item.id===imageId)))return false;
+    if(identity.studioFontRevision&&identity.studioFontRevision!==studioFontRevision||identity.projectId!==figureStudioProjectId||imageId&&(!identity.images.some(image=>image.imageId===imageId)||!items.some(item=>item.id===imageId)))return false;
     return editKey&&editKey===figureStudioBridge?.sourceKey||await canReuseMifitoFileTarget(identity.sourceFileLink,identity.projectId,editKey);
   },
   canAdoptAccepted(result){
@@ -1713,7 +1720,7 @@ figureStudioBridge=setupFigureBridge({
     try {
       const requested=await readMifitoIdentity(file,{includeSourceFileLink:true});
       if(imageId&&!requested.images.some(image=>image.imageId===imageId))throw new Error('元プロジェクトに対象の画像が見つかりません。');
-      const sameProject=!force&&reconnect&&current&&source&&requested.projectId===figureStudioProjectId&&(!imageId||items.some(item=>item.id===imageId));
+      const sameProject=!force&&reconnect&&current&&source&&requested.projectId===figureStudioProjectId&&(!requested.studioFontRevision||requested.studioFontRevision===studioFontRevision)&&(!imageId||items.some(item=>item.id===imageId));
       figureBridgePreservedOnReconnect=!!sameProject&&(adopted||await canReuseMifitoFileTarget(requested.sourceFileLink,requested.projectId,sourceKey));
       if(!figureBridgePreservedOnReconnect){
         await openProject(file,{fromBridge:true,sourceKey,...(force?{force:true}:{})});
@@ -1838,6 +1845,14 @@ function validateMiFiToWorkspaceState(snapshot){
 }
 window.FigureStudioWorkspaceState={
  version:1,app:'mifito',sourceSaveReady:sourceProjectSaveReady,prepareSourceSave:prepareSourceProjectSave,
+ sourceFontInfo(){return {projectId:items.length?figureStudioProjectId:null,dirty:busy||projectSaving||pendingInputEdit()||workSaveState.isDirty(workspaceSnapshot(items,projectUI()),true)};},
+ async refreshStudioFontSource({previousProjectId,blob,handle,name,sourceKey}){
+  const live=this.sourceFontInfo();if(live.projectId!==previousProjectId||live.dirty)return false;
+  const file=new File([blob],name,{type:blob.type});sourceHandles.set(file,handle);
+  const success=await openProject(file,{fromBridge:true,sourceKey,force:true});
+  if(success){figureStudioBridge?.resetWorkspaceBinding();figureBridgeBaseline=null;}
+  return success;
+ },
  release:{version:APP_VERSION,build:APP_BUILD},
  setUpdateReloading(value){if(appUpdater)appUpdater.reloading=!!value;},
  captureReloadHandles(){return items.length?structuredClone({projectId:figureStudioProjectId,projectHandle:studioWorkFolderWatch?.candidate?.handle===projectHandle?null:projectHandle,saveDirectory,items:items.map(item=>({id:item.id,sourceHandle:item.sourceHandle??null,sourceDirectory:item.sourceDirectory??null}))}):null;},

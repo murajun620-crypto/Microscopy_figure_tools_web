@@ -1,6 +1,6 @@
 import {richTextLayout} from './rich-text.mjs?v=5a795d503d07';
 export const ANNOTATION_NAMES={distance:'2点間距離',diameter:'円の直径',text:'テキスト',segment:'線',arrow:'矢印'};
-export const ANNOTATION_FONTS=['Arial','Helvetica','Times New Roman','Georgia','Yu Gothic','Meiryo','Courier New','sans-serif','serif','monospace'];
+export const ANNOTATION_FONTS=['Arial','Helvetica','Times New Roman','Georgia','Yu Gothic','Meiryo','Courier New','sans-serif','serif','monospace','Liberation Sans','Noto Sans JP'];
 const units={nm:.001,'µm':1,mm:1000};
 const finite=(n,min,max)=>{if(!Number.isFinite(n)||n<min||n>max)throw new Error('注釈の数値が範囲外です。');return n;};
 const color=s=>{if(typeof s!=='string'||!/^#[a-f\d]{6}$/i.test(s))throw new Error('注釈の色が不正です。');return s;};
