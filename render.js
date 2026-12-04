@@ -206,11 +206,13 @@ export function renderSvg(source,settings,options={}) {
     if(r) shapes.push(`<rect x="${r.x}" y="${r.y}" width="${r.width}" height="${r.height}" fill="${s.backgroundColor}" opacity="${Math.round(s.opacity*255)/255}"/>`);
     if(b) shapes.push(`<rect x="${b.x}" y="${b.y}" width="${b.width}" height="${b.height}" fill="${s.color}"/>`);
     if(box.kind!=='panelLabel'||options.panelText!==false) for(const run of box.runs) {const color=box.kind==='scaleBar'?s.textColor:s.color;shapes.push(run.rich?richTextSvg(run.rich,run.x,run.y,color):`<text x="${run.x}" y="${run.y}" font-family="${escape(run.fontFamily||'Arial')}" font-weight="${run.bold?'700':'400'}" font-style="${run.italic?'italic':'normal'}" text-decoration="${run.underline?'underline':'none'}" font-size="${run.size}" fill="${color}">${escape(run.text)}</text>`);}
-    elements.push(`<g transform="translate(${pyRound(box.x)} ${pyRound(box.y)})" font-family="Arial, sans-serif" font-weight="400">${shapes.join('')}</g>`);
+    const marker=studio&&box.kind==='panelLabel'?' data-mifito-panel-label="1"':'';
+    elements.push(`<g${marker} transform="translate(${pyRound(box.x)} ${pyRound(box.y)})" font-family="Arial, sans-serif" font-weight="400">${shapes.join('')}</g>`);
   }
   elements.push(measurementsSvg(plan));
   elements.push(mapColorbarSvg(plan));
-  const dimensions=studio?`width="${studio.widthMm}mm" height="${studio.heightMm}mm" data-mifito-body-width-mm="${studio.bodyWidthMm}" data-mifito-body-height-mm="${studio.bodyHeightMm}"`:`width="${metrics.widthCm}cm" height="${metrics.heightCm}cm"`;
+  const labelMarkup=studio&&plan.annotations.some(box=>box.kind==='panelLabel')?' data-mifito-panel-labels="1"':'';
+  const dimensions=studio?`width="${studio.widthMm}mm" height="${studio.heightMm}mm" data-mifito-body-width-mm="${studio.bodyWidthMm}" data-mifito-body-height-mm="${studio.bodyHeightMm}"${labelMarkup}`:`width="${metrics.widthCm}cm" height="${metrics.heightCm}cm"`;
   const physicalMetrics=studio?{...metrics,widthCm:studio.widthMm/10,heightCm:studio.heightMm/10,dpi:metrics.width/studio.widthMm*25.4}:metrics;
   return {markup:`<svg xmlns="http://www.w3.org/2000/svg" ${dimensions} viewBox="0 0 ${metrics.width} ${metrics.height}">${elements.join('')}</svg>`,metrics:physicalMetrics};
 }

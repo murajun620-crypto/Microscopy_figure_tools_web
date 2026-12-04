@@ -93,6 +93,28 @@ test('only explicit Studio SVG export emits body dimensions and ordinary SVG sta
  }finally{if(previousDocument===undefined)delete globalThis.document;else globalThis.document=previousDocument;}
 });
 
+test('MiFiTo Studio SVG identifies each panel label with its background, apart from the scale bar',()=>{
+ const previousDocument=globalThis.document;
+ const context={save(){},restore(){},scale(){},clearRect(){},drawImage(){},measureText:text=>({width:text.length*5,actualBoundingBoxAscent:8,actualBoundingBoxDescent:2})};
+ globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>context,toDataURL:()=> 'data:image/png;base64,AA=='})};
+ try{
+  const settings=defaultSettings(300,200);
+  settings.calibration={pixelSize:1,unit:'nm'};
+  Object.assign(settings.scaleBar,{visible:true,length:20,unit:'nm'});
+  Object.assign(settings.panelLabel,{text:'Primary',background:true});
+  settings.additionalPanelLabels=[{...settings.panelLabel,id:crypto.randomUUID(),text:'Extra',anchor:'top-right'}];
+  const ordinary=renderSvg({},settings).markup,studio=renderSvg({},settings,{forStudio:true}).markup;
+  assert.doesNotMatch(ordinary,/data-mifito-panel-label/);
+  assert.match(studio,/<svg[^>]+data-mifito-panel-labels="1"/);
+  const labels=[...studio.matchAll(/<g data-mifito-panel-label="1"[^>]*>(.*?)<\/g>/g)].map(match=>match[1]);
+  assert.equal(labels.length,2);
+  assert.ok(labels.every(label=>label.includes('<rect')));
+  assert.match(labels[0],/>\(Primary\)<\/text>/);
+  assert.match(labels[1],/>\(Extra\)<\/text>/);
+  assert.match(studio.replace(/<g data-mifito-panel-label="1".*?<\/g>/g,''),/>20 nm<\/text>/);
+ }finally{if(previousDocument===undefined)delete globalThis.document;else globalThis.document=previousDocument;}
+});
+
 test('image-size scope survives project save and invalid scopes are rejected',async()=>{
  const image={id:crypto.randomUUID(),name:'scope.png',file:new File(['image'],'scope.png',{type:'image/png'}),width:300,height:200,enabled:true,settings:defaultSettings(300,200)},ui={formats:['png'],dpi:600,includeSettings:true,colorMode:'simple'};
  for(const studioSizeScope of ['batch','individual']){const saved=await createProject([image],0,{...ui,studioSizeScope});assert.equal((await readProject(saved)).ui.studioSizeScope,studioSizeScope);}
