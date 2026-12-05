@@ -67,8 +67,8 @@ export class ImageSettingsTable {
     this.leadingColumns=[
       ['No.',row=>row.number],['対象',row=>this.field(row,'enabled','一括保存の対象','checkbox')],
       ['画像',row=>{
-        const controls=document.createElement('div');controls.className='image-table-image';
-        row.name=document.createElement('button');row.name.type='button';row.name.className='image-table-name';
+        const controls=document.createElement('div');controls.className='label-table-image';
+        row.name=document.createElement('button');row.name.type='button';row.name.className='image-table-name label-table-image-name';
         row.name.onclick=()=>this.api.select(row.item);
         row.addLabel=labelTableButton(document,'ラベル追加');
         row.addLabel.onclick=()=>this.api.addLabel(row.item);

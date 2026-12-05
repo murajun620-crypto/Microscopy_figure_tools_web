@@ -17,14 +17,14 @@ import { ensureWritable, writeFile, readFolder, imagePickerOptions, directoryPic
 import { panelNumbering, numberedLabel, labelSequenceChanges } from './label-numbering.js?v=studio-font-size-1';
 import {MAX_PANEL_LABELS, PRIMARY_LABEL_ID, panelLabels, panelLabelId, findPanelLabel, nextLabelAnchor} from './panel-labels.js?v=ffbc761e0d41';
 import { createProject, readProject } from './project.js?v=studio-font-size-1';
-import { APP_VERSION, WorkSaveState, workspaceSnapshot } from './work-state.js?v=label-tables-1';
+import { APP_VERSION, WorkSaveState, workspaceSnapshot } from './work-state.js?v=label-row-1';
 import { cropConflicts, prepareCrop, SettingsTransactions } from './crop-workflow.js?v=studio-font-size-1';
 import { prepareScaleBar } from './bar-workflow.js?v=studio-font-size-1';
 import { prepareCalibration } from './calibration-workflow.js?v=studio-font-size-1';
 import { prepareMapRange, prepareMapDesign } from './map-workflow.js?v=studio-font-size-1';
-import { AppUpdater, APP_BUILD } from './app-update.js?v=label-tables-1';
+import { AppUpdater, APP_BUILD } from './app-update.js?v=label-row-1';
 import { ImageOverview } from './overview.js?v=studio-font-size-1';
-import { ImageSettingsTable, prepareImageTableEdit, prepareImageLabelEdit, imageLabelEditorFields, additionalLabelTablePaths, imageTableInputId } from './image-table.js?v=label-tables-1';
+import { ImageSettingsTable, prepareImageTableEdit, prepareImageLabelEdit, imageLabelEditorFields, additionalLabelTablePaths, imageTableInputId } from './image-table.js?v=label-row-1';
 import {createLabelTableEditor} from './label-table-ui.mjs?v=label-tables-1';
 import { SamplePicker } from './sample-picker.js?v=studio-font-size-1';
 import { sampleRaster, sampleSettings, SAMPLE_WIDTH, SAMPLE_HEIGHT, SAMPLES } from './samples.js?v=studio-font-size-1';
