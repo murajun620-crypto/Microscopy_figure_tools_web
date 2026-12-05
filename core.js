@@ -1,6 +1,6 @@
 // Coordinate and settings logic is independent of the DOM and image renderer.
-import { validateAnnotations, ANNOTATION_FONTS } from './annotations.js?v=studio-fonts-1';
-import { defaultMapColorbar, validateMapColorbar } from './map-colorbar.js?v=studio-fonts-1';
+import { validateAnnotations, ANNOTATION_FONTS } from './annotations.js?v=studio-font-size-1';
+import { defaultMapColorbar, validateMapColorbar } from './map-colorbar.js?v=studio-font-size-1';
 import {validateStudioSize} from './studio-size.mjs?v=5f27e729adf3';
 import {MAX_PANEL_LABELS} from './panel-labels.js?v=ffbc761e0d41';
 export const UNITS = { nm: 0.001, 'µm': 1, mm: 1000 };
@@ -162,6 +162,7 @@ export function validateSettings(value, width, height) {
     target.outsideTransparent = boolean(settings.outsideTransparent ?? value.output?.outsideTransparent ?? true);
     target.outsideColor = color(settings.outsideColor ?? value.output?.outsideColor ?? '#ffffff');
     if (name === 'scaleBar') {
+      if(settings.fontPt!=null)target.fontPt=numberRange(settings.fontPt,0.1,200,'バーの文字サイズ（pt）');
       if(settings.fontFamily!==undefined){
         if(!ANNOTATION_FONTS.includes(settings.fontFamily))throw Error('スケールバーのフォントが不正です。');
         target.fontFamily=settings.fontFamily;

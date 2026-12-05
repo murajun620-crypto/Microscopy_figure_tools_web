@@ -1,4 +1,4 @@
-import { LIMITS, validateSize } from './core.js?v=f1d1856b1b31';
+import { LIMITS, validateSize } from './core.js?v=studio-font-size-1';
 
 export function svgLength(value) {
   const match=String(value??'').trim().match(/^([+]?(?:\d*\.\d+|\d+\.?)(?:e[+-]?\d+)?)\s*(px|pt|pc|in|cm|mm)?$/i);

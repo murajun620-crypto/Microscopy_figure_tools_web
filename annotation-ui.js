@@ -1,4 +1,4 @@
-import { ANNOTATION_NAMES, ANNOTATION_FONTS, newAnnotation, defaultAnnotationFontPt, annotationValue, translateAnnotations, measurementLayout, hitAnnotation } from './annotations.js?v=5a795d503d07';
+import { ANNOTATION_NAMES, ANNOTATION_FONTS, newAnnotation, defaultAnnotationFontPt, annotationValue, translateAnnotations, measurementLayout, hitAnnotation } from './annotations.js?v=studio-font-size-1';
 import { paintMeasurements } from './annotation-render.js?v=5a795d503d07';
 import { showDialog } from './movable-dialog.js?v=79b671978f24';
 import {createAnnotationTextEditor} from './annotation-editor.mjs?v=5a795d503d07';

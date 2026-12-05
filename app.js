@@ -8,29 +8,30 @@ import {setupFigureBridge,getFigureBridgeContext} from './bridge-host.mjs?v=28eb
 import {createDirectSender,setupDirectSendButton} from './direct-transfer.mjs?v=workspace-update-v0715-2';
 import {readMifitoIdentity,mergeMifitoBaseline,createMifitoAcknowledgements} from './mifito-sync.mjs?v=28eb72d1ad1d';
 import { compactHelp, documentSaver, filePickerOptions } from './ui-common.js?v=b307f808f67c';
-import { History, LIMITS, calibrationFromPoints, clamp, copy, cropFromPoints, cropPointer, defaultSettings, dimensionCrop, editCrop, fitCropAspect, parseProject, parseSession, positive, rasterMetrics, serializeProject, sessionProject, validateCrop, validateSettings, viewToImage } from './core.js?v=28eb72d1ad1d';
-import { SUPPORTED, canvasBlob, decodeImage, download, downloadAll, clearDownloads, releaseImage, thumbnail } from './io.js?v=28eb72d1ad1d';
-import { buildPlan, paint } from './render.js?v=28eb72d1ad1d';
-import { batchExport, exportImage } from './export.js?v=28eb72d1ad1d';
+import { History, LIMITS, calibrationFromPoints, clamp, copy, cropFromPoints, cropPointer, defaultSettings, dimensionCrop, editCrop, fitCropAspect, parseProject, parseSession, positive, rasterMetrics, serializeProject, sessionProject, validateCrop, validateSettings, viewToImage } from './core.js?v=studio-font-size-1';
+import { SUPPORTED, canvasBlob, decodeImage, download, downloadAll, clearDownloads, releaseImage, thumbnail } from './io.js?v=studio-font-size-1';
+import { buildPlan, paint } from './render.js?v=studio-font-size-1';
+import { batchExport, exportImage } from './export.js?v=studio-font-size-1';
 import { wheelZoom, zoomText, previewTile, MIN_ZOOM, MAX_ZOOM } from './zoom.js?v=b307f808f67c';
-import { ensureWritable, writeFile, readFolder, imagePickerOptions, directoryPickerOptions, rememberSourceDirectory, restoreExportFormats } from './save-files.js?v=28eb72d1ad1d';
-import { panelNumbering, numberedLabel, labelSequenceChanges } from './label-numbering.js?v=28eb72d1ad1d';
+import { ensureWritable, writeFile, readFolder, imagePickerOptions, directoryPickerOptions, rememberSourceDirectory, restoreExportFormats } from './save-files.js?v=studio-font-size-1';
+import { panelNumbering, numberedLabel, labelSequenceChanges } from './label-numbering.js?v=studio-font-size-1';
 import {MAX_PANEL_LABELS, PRIMARY_LABEL_ID, panelLabels, panelLabelId, findPanelLabel, nextLabelAnchor} from './panel-labels.js?v=ffbc761e0d41';
-import { createProject, readProject } from './project.js?v=28eb72d1ad1d';
-import { APP_VERSION, WorkSaveState, workspaceSnapshot } from './work-state.js?v=28eb72d1ad1d';
-import { cropConflicts, prepareCrop, SettingsTransactions } from './crop-workflow.js?v=28eb72d1ad1d';
-import { prepareScaleBar } from './bar-workflow.js?v=28eb72d1ad1d';
-import { prepareCalibration } from './calibration-workflow.js?v=28eb72d1ad1d';
-import { prepareMapRange, prepareMapDesign } from './map-workflow.js?v=28eb72d1ad1d';
-import { AppUpdater, APP_BUILD } from './app-update.js?v=28eb72d1ad1d';
-import { ImageOverview } from './overview.js?v=28eb72d1ad1d';
-import { ImageSettingsTable, prepareImageTableEdit } from './image-table.js?v=28eb72d1ad1d';
-import { SamplePicker } from './sample-picker.js?v=28eb72d1ad1d';
-import { sampleRaster, sampleSettings, SAMPLE_WIDTH, SAMPLE_HEIGHT, SAMPLES } from './samples.js?v=28eb72d1ad1d';
-import { AnnotationUI } from './annotation-ui.js?v=5a795d503d07';
+import { createProject, readProject } from './project.js?v=studio-font-size-1';
+import { APP_VERSION, WorkSaveState, workspaceSnapshot } from './work-state.js?v=studio-font-size-1';
+import { cropConflicts, prepareCrop, SettingsTransactions } from './crop-workflow.js?v=studio-font-size-1';
+import { prepareScaleBar } from './bar-workflow.js?v=studio-font-size-1';
+import { prepareCalibration } from './calibration-workflow.js?v=studio-font-size-1';
+import { prepareMapRange, prepareMapDesign } from './map-workflow.js?v=studio-font-size-1';
+import { AppUpdater, APP_BUILD } from './app-update.js?v=studio-font-size-1';
+import { ImageOverview } from './overview.js?v=studio-font-size-1';
+import { ImageSettingsTable, prepareImageTableEdit } from './image-table.js?v=studio-font-size-1';
+import { SamplePicker } from './sample-picker.js?v=studio-font-size-1';
+import { sampleRaster, sampleSettings, SAMPLE_WIDTH, SAMPLE_HEIGHT, SAMPLES } from './samples.js?v=studio-font-size-1';
+import { AnnotationUI } from './annotation-ui.js?v=studio-font-size-1';
 import { setupMovableDialogs, showDialog } from './movable-dialog.js?v=b307f808f67c';
-import { estimateSourcePalette } from './palette-estimation.js?v=28eb72d1ad1d';
-import { MAP_PALETTES, defaultMapColorbar, mapStops, paletteFromFile } from './map-colorbar.js?v=28eb72d1ad1d';
+import { estimateSourcePalette } from './palette-estimation.js?v=studio-font-size-1';
+import { MAP_PALETTES, defaultMapColorbar, mapStops, paletteFromFile } from './map-colorbar.js?v=studio-font-size-1';
+import {colorbarOnlyPlan} from './colorbar-only.mjs?v=studio-font-size-1';
 
 window.FigureAppRelease?.assertRunning({version:APP_VERSION,build:APP_BUILD});
 const $ = id => document.getElementById(id);
@@ -298,6 +299,9 @@ function setBusy(value) {
     const b=current.settings.scaleBar,p=settingTarget(current.settings,'panelLabel');
     for(const id of ['cropX','cropY','cropWidth','cropHeight'])$(id).disabled=value||current.settings.cropOptions.application!=='selection';
     for(const input of document.querySelectorAll('[data-setting^="scaleBar."]')) input.disabled=value||!current.settings.calibration;
+    const barTextDisabled=value||!current.settings.calibration&&!current.settings.mapColorbar.visible;
+    $('barFontPt').disabled=barTextDisabled;
+    $('barFont').disabled=barTextDisabled||b.fontPt!=null;
     for(const id of ['barBackgroundColor','barOpacity']) $(id).disabled=value||!current.settings.calibration||!b.background;
     $('barOutsideTransparent').disabled=value||!current.settings.calibration||!b.visible||!b.anchor.startsWith('outside-');
     $('barOutsideColor').disabled=$('barOutsideTransparent').disabled||b.outsideTransparent;
@@ -858,7 +862,8 @@ for (const input of document.querySelectorAll('[data-setting]')) {
     try{if(!input.checkValidity())throw new Error('入力値が範囲外です。');commitPanelLabel(key,input.type==='checkbox'?input.checked:input.type==='number'||input.type==='range'?input.valueAsNumber:input.value);}catch(error){notify(error.message,true);syncInputs();}
     return;
   }
-    settings[section][key] = input.type === 'checkbox' ? input.checked : input.type === 'number' || input.type === 'range' || input.hasAttribute('data-number') ? ((section==='scaleBar'&&key==='length'||section==='mapColorbar'&&key==='titleGapPercent')&&!input.value?null:Number(input.value)) : input.value;
+    const optionalNumber=section==='scaleBar'&&(key==='length'||key==='fontPt')||section==='mapColorbar'&&key==='titleGapPercent';
+    settings[section][key] = input.type === 'checkbox' ? input.checked : input.type === 'number' || input.type === 'range' || input.hasAttribute('data-number') ? (optionalNumber&&!input.value?null:Number(input.value)) : input.value;
   if (key === 'anchor') {
     settings[section].position = null;
   }
@@ -1575,7 +1580,7 @@ async function captureColorbarForStudio(){
   await document.fonts.ready;
   const settings=copy(current.settings),full=buildPlan({...settings,output:{...settings.output,content:'image'}},context,false,1,true,{forStudio:true}),physical=studioSvgSize(full,settings.output.studioSize);
   settings.output.content='colorbar';
-  const bar=buildPlan(settings,context),mmPerUnit=physical.bodyWidthMm/full.imageWidth;
+  const bar=colorbarOnlyPlan(full,context),mmPerUnit=physical.bodyWidthMm/(full.imageWidth??full.crop.width);
   settings.output.studioSize={axis:'height',mm:bar.height*mmPerUnit};
   settings.output.sizeCm*=settings.output.sizeAxis==='width'?bar.width/full.imageWidth:bar.height/full.imageHeight;
   const name=current.name.replace(/(\.[^.]+)$/,'_colorbar$1'),file=new File([current.file],name,{type:current.file.type,lastModified:current.file.lastModified});

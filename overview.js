@@ -1,5 +1,5 @@
-import { decodeImage, releaseImage } from './io.js?v=f1d1856b1b31';
-import { buildPlan, paint, prepareFigureText } from './render.js?v=f1d1856b1b31';
+import { decodeImage, releaseImage } from './io.js?v=studio-font-size-1';
+import { buildPlan, paint, prepareFigureText } from './render.js?v=studio-font-size-1';
 
 // Decode one image at a time and draw only cards near the visible viewport.
 export class ImageOverview {

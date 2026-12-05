@@ -1,13 +1,19 @@
-import {readProject,packProject} from './project.js?v=studio-fonts-1';
+import {readProject,packProject} from './project.js?v=studio-font-size-1';
 import {identifyManifest} from './mifito-sync.mjs?v=79b671978f24';
-import {validateSettings} from './core.js?v=studio-fonts-1';
-import {decodeImage,releaseImage} from './io.js?v=28eb72d1ad1d';
-import {exportImage} from './export.js?v=studio-fonts-1';
+import {validateSettings} from './core.js?v=studio-font-size-1';
+import {decodeImage,releaseImage} from './io.js?v=studio-font-size-1';
+import {exportImage} from './export.js?v=studio-font-size-1';
 
-export function setMiFiToImageFont(settings,family){
+export function setMiFiToImageFont(settings,family,fontSize=null){
  if(!['Arial','Liberation Sans','Noto Sans JP'].includes(family))throw Error('共通フォントを選んでください。');
  const result=structuredClone(settings);
- for(const element of [result.scaleBar,result.mapColorbar,result.panelLabel,...result.additionalPanelLabels,...result.annotations])element.fontFamily=family;
+ const labels=[result.panelLabel,...result.additionalPanelLabels];
+ for(const element of [result.scaleBar,result.mapColorbar,...labels,...result.annotations])element.fontFamily=family;
+ if(fontSize!==null){
+  result.scaleBar.fontPt=fontSize;
+  for(const label of labels){label.fontUnit='pt';label.fontPt=fontSize;}
+  for(const annotation of result.annotations)if(['text','distance','diameter'].includes(annotation.type))annotation.fontPt=fontSize;
+ }
  return result;
 }
 
@@ -17,10 +23,10 @@ export async function rebindStudioMiFiToProject(blob,{projectId}){
  return packProject({application:'MiFiTo',version:1,activeIndex,ui:{...ui,figureStudioProjectId:projectId,sourceFileLink:null},images:records},files);
 }
 
-export async function renderStudioMiFiToFonts({project,family,imageIds}){
+export async function renderStudioMiFiToFonts({project,family,fontSize=null,imageIds}){
  const {images,ui,activeIndex}=await readProject(project),projectId=ui.figureStudioProjectId;
  const files=images.map(image=>image.blob);
- const records=images.map(({blob,...image})=>({...image,settings:validateSettings(setMiFiToImageFont(image.settings,family),image.width,image.height)}));
+ const records=images.map(({blob,...image})=>({...image,settings:validateSettings(setMiFiToImageFont(image.settings,family,fontSize),image.width,image.height)}));
  const manifest={application:'MiFiTo',version:1,activeIndex,ui:{...ui,studioFontRevision:crypto.randomUUID()},images:records};
  const identity=await identifyManifest(manifest),rendered=[];
  const wanted=new Set(imageIds.length?imageIds.map(id=>id||identity.activeImageId):[identity.activeImageId]);

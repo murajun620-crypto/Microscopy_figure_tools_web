@@ -1,4 +1,4 @@
-import { MAP_PALETTES } from './map-colorbar.js?v=f1d1856b1b31';
+import { MAP_PALETTES } from './map-colorbar.js?v=studio-font-size-1';
 
 // Compare the source image with the RGB ramps in perceptual Lab space.
 // Values/units and gradient direction cannot be recovered from image colors.

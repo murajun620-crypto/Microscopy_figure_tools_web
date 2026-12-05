@@ -1,9 +1,9 @@
-import {colorbarOnlyPlan} from './colorbar-only.mjs?v=5a795d503d07';
+import {colorbarOnlyPlan} from './colorbar-only.mjs?v=studio-font-size-1';
 import {richTextLayout,paintRichText,richTextSvg,prepareRichText} from './rich-text.mjs?v=5a795d503d07';
-import { clamp, formatLength, outputMetrics, pyRound, rasterMetrics, scaleBarPixels } from './core.js?v=studio-fonts-1';
-import { measurementLayout, annotationValue } from './annotations.js?v=5a795d503d07';
+import { clamp, formatLength, outputMetrics, pyRound, rasterMetrics, scaleBarPixels } from './core.js?v=studio-font-size-1';
+import { measurementLayout, annotationValue } from './annotations.js?v=studio-font-size-1';
 import { paintMeasurements, measurementsSvg } from './annotation-render.js?v=5a795d503d07';
-import { extendMapPlan, paintMapColorbar, mapColorbarSvg } from './map-colorbar.js?v=studio-fonts-1';
+import { extendMapPlan, paintMapColorbar, mapColorbarSvg } from './map-colorbar.js?v=studio-font-size-1';
 import {prepareStudioFamilies} from './studio-fonts.mjs?v=studio-fonts-1';
 import {studioSvgSize} from './studio-size.mjs?v=5f27e729adf3';
 import {panelLabels} from './panel-labels.js?v=ffbc761e0d41';
@@ -63,42 +63,49 @@ export async function prepareFigureText(settings){
 // Port of MainWindow._calculate_scale_bar_layout and _panel_label_layout.
 // Output-scale rounding happens before layout, as in Qt, not after drawing.
 export function buildPlan(settings, context, strict = false, scale = 1, includeLabel = true, options = {}) {
-  if(settings.output.content==='colorbar'||options.colorbarOnly){
-    const isolated={...settings,scaleBar:{...settings.scaleBar,visible:false},panelLabel:{...settings.panelLabel,visible:false},additionalPanelLabels:[],annotations:[]};
-    return colorbarOnlyPlan(buildPlanAtLabelSize(isolated,context,strict,scale,false),context);
-  }
-  const labels = panelLabels(settings).filter(label => label.visible && label.fontUnit === 'pt');
-  const layout = size => buildPlanAtLabelSize(settings, context, strict, scale, includeLabel, size);
-  if (!labels.length) return layout();
+  const colorbarOnly=settings.output.content==='colorbar'||options.colorbarOnly;
+  const visible=colorbarOnly?{...settings,scaleBar:{...settings.scaleBar,visible:false},panelLabel:{...settings.panelLabel,visible:false},additionalPanelLabels:[],annotations:[]}:settings;
+  const layout=pixelsPerPoint=>{
+    const plan=buildGeometry(visible,context,strict,scale,includeLabel,pixelsPerPoint);
+    return colorbarOnly?colorbarOnlyPlan(plan,context):plan;
+  };
+  const bar=visible.scaleBar,map=visible.mapColorbar;
+  const hasPointSize=panelLabels(visible).some(label=>label.visible&&label.fontUnit==='pt')||
+    bar.fontPt!=null&&(bar.visible&&bar.showText&&bar.length&&visible.calibration||map?.visible&&map.style!=='bar-only');
   const pointSize = plan => {
     if (options.forStudio) {
       const physical = studioSvgSize(plan, settings.output.studioSize);
-      return physical.bodyWidthMm / (plan.crop.width * scale) * 72 / 25.4;
+      return physical.bodyWidthMm / (plan.imageWidth??plan.crop.width*scale) * 72 / 25.4;
     }
     return settings.output.sizeCm / 2.54 * 72 / (settings.output.sizeAxis === 'height' ? plan.height : plan.width);
   };
-  // Outside labels and colorbars can enlarge the physical-size axis. Solve
-  // against the completed layout so that a 9 pt label is still 9 pt on export.
+  const finish=plan=>{
+    if(!colorbarOnly)plan.measurements=measurementLayout(settings,plan,context,options.forStudio?1/pointSize(plan):undefined);
+    return plan;
+  };
+  if(!hasPointSize)return finish(layout());
+  // Text outside the image can change the completed dimensions.
   let plan = layout(), size = 1 / pointSize(plan);
   plan = layout(size);
-  if (Math.abs(size * pointSize(plan) - 1) < .00005) return plan;
+  if (Math.abs(size * pointSize(plan) - 1) < .00005) return finish(plan);
   let low = 0, high = Math.max(size, 1);
   while (high < 1e6 && high * pointSize(layout(high)) < 1) high *= 2;
-  if (high * pointSize(layout(high)) < 1) throw new Error('指定したラベル文字が保存サイズに収まりません。画像の保存サイズを大きくしてください。');
+  if (high * pointSize(layout(high)) < 1) throw new Error('指定した文字が保存サイズに収まりません。画像の保存サイズを大きくしてください。');
   let best = plan, error = Infinity;
   for (let i = 0; i < 32; i++) {
     size = (low + high) / 2; plan = layout(size);
     const actual = size * pointSize(plan), difference = Math.abs(actual - 1);
     if (difference < error) { best = plan; error = difference; }
-    if (difference < .00005) return plan;
+    if (difference < .00005) return finish(plan);
     if (actual < 1) low = size; else high = size;
   }
-  if (error <= .00025) return best;
-  throw new Error('ラベル文字サイズを計算できません。保存サイズまたは文字サイズを調整してください。');
+  if (error <= .00025) return finish(best);
+  throw new Error('文字サイズを計算できません。保存サイズまたは文字サイズを調整してください。');
 }
-function buildPlanAtLabelSize(settings, context, strict, scale, includeLabel, labelSize) {
+function buildGeometry(settings, context, strict, scale, includeLabel, pixelsPerPoint) {
   const { crop, scaleBar: bar } = settings;
-  const width = crop.width * scale, imageHeight = crop.height * scale, short = Math.min(width, imageHeight),barFontSize=pixels(short,bar.fontPercent);
+  const width = crop.width * scale, imageHeight = crop.height * scale, short = Math.min(width, imageHeight);
+  const barFontSize=bar.fontPt!=null&&pixelsPerPoint!==undefined?bar.fontPt*pixelsPerPoint:pixels(short,bar.fontPercent);
   const boxes = [], warnings = [];
   const barWidth=bar.visible&&settings.calibration&&bar.length?Math.max(1,pyRound(scaleBarPixels(settings.calibration,bar.length,bar.unit)*scale)):null;
   const tooWide=barWidth!==null&&barWidth>=width;
@@ -128,7 +135,7 @@ function buildPlanAtLabelSize(settings, context, strict, scale, includeLabel, la
       fontSize,barWidth,thickness,textWidth,textHeight,gap });
   } else if (bar.visible && !tooWide) warnings.push(settings.calibration ? 'スケールバーの長さを入力してください。' : '未校正：スケールバーは表示されません。');
   for (const [labelIndex, label] of panelLabels(settings).entries()) if (label.visible) {
-    const [main, supplemental] = panelParts(label, includeLabel), fontSize = label.fontUnit === 'pt' && labelSize !== undefined ? label.fontPt * labelSize : pixels(short, label.fontPercent);
+    const [main, supplemental] = panelParts(label, includeLabel), fontSize = label.fontUnit === 'pt' && pixelsPerPoint !== undefined ? label.fontPt * pixelsPerPoint : pixels(short, label.fontPercent);
     const mainLayout=textRuns(context,labelSource(main,label),fontSize,label),sub=textRuns(context,labelSource(supplemental,label),fontSize,label);
     const labelWidth=main?Math.max(mainLayout.width,mainLayout.advance):0,subWidth=supplemental?Math.max(sub.width,sub.advance):0;
     const gap=main&&supplemental?metrics(context,' ',fontSize,label).advance:0;
@@ -156,8 +163,7 @@ function buildPlanAtLabelSize(settings, context, strict, scale, includeLabel, la
     if(box.style.position) { box.x=clamp(box.style.position.x*scale,box.area.x,Math.max(box.area.x,width-box.width)); box.y=clamp(box.style.position.y*scale+shift,box.area.y,Math.max(box.area.y,box.area.y+box.area.height-box.height)); }
     if(box.band && !box.style.outsideTransparent) fills.push({...box.area,color:box.style.outsideColor});
   }
-  const plan=extendMapPlan({width,height:imageHeight+top+bottom,top,bottom,crop:{...crop},imageHeight,coordinateScale:scale,barFontSize,annotations:boxes,fills,warnings},settings.mapColorbar,context);
-  plan.measurements=measurementLayout(settings,plan,context);return plan;
+  return extendMapPlan({width,height:imageHeight+top+bottom,top,bottom,crop:{...crop},imageHeight,coordinateScale:scale,barFontSize,annotations:boxes,fills,warnings},settings.mapColorbar,context);
 }
 
 export function paint(context, source, plan, settings, {scale=1,annotations=true,panelText=true,image=true,annotationShapes=true,onlyAnnotationKind=null,onlyLabelIndex=null}={}) {

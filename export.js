@@ -1,14 +1,14 @@
 import {richTextSvg} from './rich-text.mjs?v=5a795d503d07';
 const xmlEscape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
-import { copy, outputMetrics, pyRound, relativeCrop, serializeProject, uniqueName } from './core.js?v=f1d1856b1b31';
-import { numberedLabel } from './label-numbering.js?v=f1d1856b1b31';
+import { copy, outputMetrics, pyRound, relativeCrop, serializeProject, uniqueName } from './core.js?v=studio-font-size-1';
+import { numberedLabel } from './label-numbering.js?v=studio-font-size-1';
 import {panelLabels} from './panel-labels.js?v=ffbc761e0d41';
-import { canvasBlob, decodeImage, encodeTiff, loadScript, releaseImage } from './io.js?v=f1d1856b1b31';
-import { buildPlan, renderCanvas, renderRaster, renderSvg, prepareFigureText } from './render.js?v=studio-fonts-1';
+import { canvasBlob, decodeImage, encodeTiff, loadScript, releaseImage } from './io.js?v=studio-font-size-1';
+import { buildPlan, renderCanvas, renderRaster, renderSvg, prepareFigureText } from './render.js?v=studio-font-size-1';
 import { inlinePlain } from './inline-text.js?v=79b671978f24';
 import { pngWithDpi } from './png.js?v=79b671978f24';
 import { jpegWithDpi } from './jpeg.js?v=79b671978f24';
-import { outputBase, extensionFor } from './save-files.js?v=f1d1856b1b31';
+import { outputBase, extensionFor } from './save-files.js?v=studio-font-size-1';
 
 export async function exportImage(source, settings, format,options={}) {
   await prepareFigureText(settings);

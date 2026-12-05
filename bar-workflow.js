@@ -1,4 +1,4 @@
-import { copy, validateSettings } from './core.js?v=f1d1856b1b31';
+import { copy, validateSettings } from './core.js?v=studio-font-size-1';
 
 // Visibility and calibration belong to each image, even when sharing a style.
 export function prepareScaleBar(items,current,settings,scope) {

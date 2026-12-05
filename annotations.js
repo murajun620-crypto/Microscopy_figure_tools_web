@@ -40,13 +40,13 @@ export function translateAnnotations(annotations,ids,dx,dy,width,height){
   dy=Math.max(-Math.min(...points.map(p=>p.y)),Math.min(dy,height-Math.max(...points.map(p=>p.y))));
   return annotations.map(a=>ids.has(a.id)&&!a.locked?{...structuredClone(a),points:a.points.map(p=>({x:p.x+dx,y:p.y+dy}))}:structuredClone(a));
 }
-export function measurementLayout(settings,plan,context){
+export function measurementLayout(settings,plan,context,pixelsPerPoint){
   const scale=plan.coordinateScale??1,c=settings.crop,axis=settings.output.sizeAxis==='width'?plan.width:plan.height;
   const pt=axis/(settings.output.sizeCm/2.54*72);
   return (settings.annotations??[]).filter(a=>a.visible).map(a=>{
     const left=plan.left??0,right=left+(plan.imageWidth??plan.width);
     const points=a.points.map(p=>({x:(p.x-c.x)*scale+left,y:(p.y-c.y)*scale+plan.top})),[p,q]=points,mid={x:(p.x+q.x)/2,y:(p.y+q.y)/2};
-    const fontSize=a.fontPt*pt,font=`${a.italic?'italic ':''}${a.bold?'bold ':''}${fontSize}px ${a.fontFamily}`;
+    const fontSize=a.fontPt*(pixelsPerPoint??pt),font=`${a.italic?'italic ':''}${a.bold?'bold ':''}${fontSize}px ${a.fontFamily}`;
     context.font=font;const text=annotationValue(a,settings.calibration),rich=richTextLayout(text,{...a,fontSize}),lines=text.replace(/\r\n?/g,'\n').split('\n'),lineHeight=fontSize*1.2,tw=rich?rich.width:Math.max(...lines.map(line=>context.measureText(line).width)),th=rich?rich.height:lineHeight*lines.length;
     let anchor={...p};
     if(a.type==='diameter'){

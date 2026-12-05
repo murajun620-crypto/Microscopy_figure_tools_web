@@ -1,6 +1,6 @@
-import { defaultSettings, validateSettings } from './core.js?v=f1d1856b1b31';
-import { MAP_PALETTES } from './map-colorbar.js?v=f1d1856b1b31';
-import { newAnnotation } from './annotations.js?v=5a795d503d07';
+import { defaultSettings, validateSettings } from './core.js?v=studio-font-size-1';
+import { MAP_PALETTES } from './map-colorbar.js?v=studio-font-size-1';
+import { newAnnotation } from './annotations.js?v=studio-font-size-1';
 
 // Original, deterministic synthetic images. These illustrate editing, not measurements of real specimens.
 export const SAMPLE_GROUPS=[{id:'all',title:'すべて'},{id:'microscopy',title:'顕微鏡画像'},{id:'maps',title:'表面・マップ'},{id:'measure',title:'計測・注釈'}];

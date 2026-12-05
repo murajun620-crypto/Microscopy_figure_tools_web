@@ -1,5 +1,5 @@
 // Palette provenance and reference definitions: COLORBAR_PALETTES.md.
-import {ANNOTATION_FONTS} from './annotations.js?v=studio-fonts-1';
+import {ANNOTATION_FONTS} from './annotations.js?v=studio-font-size-1';
 const palette=(id,name,colors)=>({id,name,stops:colors.map((color,i)=>({position:i/(colors.length-1),color}))});
 export const MAP_PALETTES=[
   {"id":"gwyddion","name":"Gwyddion.net（黒・茶・金・白）","stops":[{"position":0.0,"color":"#000000"},{"position":0.344671,"color":"#a8280f"},{"position":0.687075,"color":"#f3c25d"},{"position":1.0,"color":"#ffffff"}]},

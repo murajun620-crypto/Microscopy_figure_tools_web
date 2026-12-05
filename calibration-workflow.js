@@ -1,4 +1,4 @@
-import { copy, validateSettings } from './core.js?v=f1d1856b1b31';
+import { copy, validateSettings } from './core.js?v=studio-font-size-1';
 
 // Calibration has its own scope, independent of bar styling and crop scope.
 export function prepareCalibration(items,current,calibration,scope) {

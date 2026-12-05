@@ -4,7 +4,7 @@ export function colorbarOnlyPlan(plan,context){
  const r=bar.rect,points=[{x:r.x,y:r.y},{x:r.x+r.width,y:r.y+r.height}];
  for(const line of bar.lines)points.push({x:line.x1,y:line.y1},{x:line.x2,y:line.y2});
  for(const text of bar.texts){
-  context.font=`${text.size}px Arial, sans-serif`;
+  context.font=`${text.size}px ${bar.settings.fontFamily||'Arial'}, sans-serif`;
   const m=context.measureText(text.text),width=m.width,left=text.align==='right'?-width:text.align==='center'?-width/2:0;
   const top=-Math.max(text.ascent,m.actualBoundingBoxAscent||0),bottom=Math.max(text.descent,m.actualBoundingBoxDescent||0),angle=text.rotation*Math.PI/180;
   for(const [x,y]of [[left,top],[left+width,top],[left+width,bottom],[left,bottom]])points.push({x:text.x+x*Math.cos(angle)-y*Math.sin(angle),y:text.y+x*Math.sin(angle)+y*Math.cos(angle)});
