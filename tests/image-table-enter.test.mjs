@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ImageSettingsTable} from '../image-table.js';
+import {ImageSettingsTable,prepareImageTableEdit,prepareImageLabelEdit,additionalLabelTablePaths,imageTableInputId} from '../image-table.js';
+import {defaultSettings} from '../core.js';
 
 class Input extends EventTarget {
   constructor(){super();this.tagName='INPUT';this.dataset={};this.value='';this.checked=false;this.nativeChangeOnBlur=false;this.blurCount=0;}
@@ -42,4 +43,27 @@ test('Enter on an unchanged restored field creates no edit',async()=>{
 test('Enter does not commit a pending restored value while the app is busy',async()=>{
   const state=setup({busy:true});state.input.value='pending';state.enter();assert.equal(state.edits.length,0);
   await state.finish();assert.equal(state.table.pending,true);
+});
+
+test('secondary label cells and editor updates follow the label ID after another label is removed',()=>{
+ const settings=defaultSettings(300,200),primary=settings.panelLabel;
+ primary.text='Primary';
+ settings.additionalPanelLabels=[
+  {...primary,id:'original-second',text:'Secondary'},
+  {...primary,id:'original-third',text:'Third',subtext:'Keep',position:{x:35,y:50}}
+ ];
+ const item={id:'image',settings,width:300,height:200};
+ const first=prepareImageTableEdit(item,'panelLabel.original-third.text','Updated\nthird');
+ assert.equal(first.panelLabel.text,'Primary');
+ assert.equal(first.additionalPanelLabels[0].text,'Secondary');
+ first.additionalPanelLabels.shift();
+ const paths=additionalLabelTablePaths(first);
+ assert.equal(paths.length,3);
+ assert.ok(paths.map(path=>imageTableInputId(item.id,path)).includes('imageTable_image_panelLabel_original-third_text'));
+ const changed=prepareImageLabelEdit({...item,settings:first},'original-third',{fontPt:12.5,anchor:'outside-top-right'});
+ assert.equal(changed.additionalPanelLabels[0].text,'Updated\nthird');
+ assert.equal(changed.additionalPanelLabels[0].subtext,'Keep');
+ assert.equal(changed.additionalPanelLabels[0].fontPt,12.5);
+ assert.equal(changed.additionalPanelLabels[0].position,null);
+ assert.throws(()=>prepareImageTableEdit({...item,settings:first},'panelLabel.original-second.text','Wrong label'),/パネルラベル/);
 });

@@ -17,14 +17,15 @@ import { ensureWritable, writeFile, readFolder, imagePickerOptions, directoryPic
 import { panelNumbering, numberedLabel, labelSequenceChanges } from './label-numbering.js?v=studio-font-size-1';
 import {MAX_PANEL_LABELS, PRIMARY_LABEL_ID, panelLabels, panelLabelId, findPanelLabel, nextLabelAnchor} from './panel-labels.js?v=ffbc761e0d41';
 import { createProject, readProject } from './project.js?v=studio-font-size-1';
-import { APP_VERSION, WorkSaveState, workspaceSnapshot } from './work-state.js?v=studio-font-size-1';
+import { APP_VERSION, WorkSaveState, workspaceSnapshot } from './work-state.js?v=label-tables-1';
 import { cropConflicts, prepareCrop, SettingsTransactions } from './crop-workflow.js?v=studio-font-size-1';
 import { prepareScaleBar } from './bar-workflow.js?v=studio-font-size-1';
 import { prepareCalibration } from './calibration-workflow.js?v=studio-font-size-1';
 import { prepareMapRange, prepareMapDesign } from './map-workflow.js?v=studio-font-size-1';
-import { AppUpdater, APP_BUILD } from './app-update.js?v=studio-font-size-1';
+import { AppUpdater, APP_BUILD } from './app-update.js?v=label-tables-1';
 import { ImageOverview } from './overview.js?v=studio-font-size-1';
-import { ImageSettingsTable, prepareImageTableEdit } from './image-table.js?v=studio-font-size-1';
+import { ImageSettingsTable, prepareImageTableEdit, prepareImageLabelEdit, imageLabelEditorFields, additionalLabelTablePaths, imageTableInputId } from './image-table.js?v=label-tables-1';
+import {createLabelTableEditor} from './label-table-ui.mjs?v=label-tables-1';
 import { SamplePicker } from './sample-picker.js?v=studio-font-size-1';
 import { sampleRaster, sampleSettings, SAMPLE_WIDTH, SAMPLE_HEIGHT, SAMPLES } from './samples.js?v=studio-font-size-1';
 import { AnnotationUI } from './annotation-ui.js?v=studio-font-size-1';
@@ -168,9 +169,9 @@ function syncColorFields() {
   }
 }
 colorPanel=createColorPanel({dialog:$('color-panel'),onChoose:chooseColor,isDisabled:()=>busy||!current,onRecentChange:colors=>recentColors.splice(0,recentColors.length,...colors)});
-function openColorPanel(input,title) {
+function openColorPanel(input,title,anchor) {
   if(busy||!current||input.matches(':disabled'))return;
-  colorTarget=input;colorPanel.open(input,title);
+  colorTarget=input;colorPanel.open(input,title,{anchor});
 }
 function chooseColor(value) {
   if(!/^#[0-9a-f]{6}$/i.test(value))return;
@@ -226,10 +227,10 @@ $('applyMapToAll').addEventListener('click',()=>{
 for (const [id,options] of [['barAnchor',[['bottom-right','右下'],['bottom-left','左下'],['top-right','右上'],['top-left','左上'],...outsideAnchors]],['labelAnchor',[['top-left','左上'],['outside-top-left','画像外・左上'],['outside-bottom-left','画像外・左下'],['outside-bottom-center','画像外・下中央'],['outside-bottom-right','画像外・右下']]]]) for(const [value,label] of options) $(id).add(new Option(label,value));
 for(const [value,label] of [['top-right','右上'],['bottom-left','左下'],['bottom-right','右下'],['outside-top-right','画像外・右上']])$('labelAnchor').add(new Option(label,value));
 $('panelLabelSelection').addEventListener('change',()=>{selectedPanelLabelId=$('panelLabelSelection').value;syncInputs();setBusy(busy);});
-$('addPanelLabel').addEventListener('click',()=>{
-  if(busy||!current)return;
+function addPanelLabel(targets,base){
+  if(busy||!base||!items.includes(base))return;
   try{
-    const id=crypto.randomUUID(),anchor=nextLabelAnchor(current.settings),targets=$('labelScope').value==='batch'?items:[current];
+    const id=crypto.randomUUID(),anchor=nextLabelAnchor(base.settings);
     const updates=targets.map(item=>{
       const settings=copy(item.settings);
       if(panelLabels(settings).length>=MAX_PANEL_LABELS)throw new Error(`${item.name}：ラベルは${MAX_PANEL_LABELS}個までです。`);
@@ -237,9 +238,10 @@ $('addPanelLabel').addEventListener('click',()=>{
       if(anchor.startsWith('outside-')&&label.color.toLowerCase()==='#ffffff'&&!label.background)label.color='#000000';
       (settings.additionalPanelLabels??=[]).push(label);return {item,settings};
     });
-    applyPanelLabelUpdates(updates,id);
+    applyPanelLabelUpdates(updates,targets.includes(current)?id:selectedPanelLabelId);
   }catch(error){notify(error.message,true);}
-});
+}
+$('addPanelLabel').addEventListener('click',()=>addPanelLabel($('labelScope').value==='batch'?items:[current],current));
 $('removePanelLabel').addEventListener('click',()=>{
   if(busy||!current||selectedPanelLabelId===PRIMARY_LABEL_ID)return;
   try{
@@ -1207,6 +1209,7 @@ async function saveProject(saveAs){
 // IndexedDB preserves one shared object graph, including histories, grouped undo
 // records and file handles. Temporary updates never mark a project as saved.
 async function captureUpdateSession(extra={}){
+  if($('imageTableLabelEditor')?.open)throw Error('パネルラベルの編集を適用またはキャンセルしてください。');
   const snapshot=structuredClone({ui:projectUI(),items:[...items],activeIndex:items.indexOf(current),transactions:settingsTransactions.snapshot(items),checkpoint:workSaveState.checkpoint,
     projectFileLink,projectHandle:studioWorkFolderWatch?.candidate?.handle===projectHandle?null:projectHandle,projectName,saveDirectory,pendingCrop,measurement,measurementStart,previewRaw,tool,previewMode,mapEstimate,selectedPanelLabelId,recentColors:[...recentColors],
     annotation:{selected:[...annotationUI.selected],clipboard:annotationUI.clipboard,formState:annotationUI.formState},
@@ -1509,7 +1512,22 @@ const samplePicker=new SamplePicker({busy:()=>busy,dirty:hasUnsavedWork,load:loa
 for(const id of ['demoButton','emptySingleDemoButton'])$(id).addEventListener('click',()=>samplePicker.open(1));
 for(const id of ['multiDemoButton','emptyDemoButton'])$(id).addEventListener('click',()=>samplePicker.open(3));
 annotationUI=new AnnotationUI({current:()=>current,busy:()=>busy,plan:()=>plan,scale:()=>previewScale,sourcePoint,active:()=>previewMode==='single'&&!!current&&!busy&&tool==='move'&&!previewRaw,panning:()=>spacePan,placeMode:()=>setTool('move'),commit,render,notify,colors:syncColorFields,openColor:openColorPanel,closeColor:()=>colorPanel.close(),colorOpen:()=>$('color-panel').open});
-imageTable=new ImageSettingsTable({items:()=>items,current:()=>current,busy:()=>busy,edit:editImageTable,select:item=>action(()=>selectItem(item)),notify});
+const imageLabelEditor=createLabelTableEditor({root:$('imageTableLabelEditor'),fields:imageLabelEditorFields,onColor:openColorPanel});
+function openImageLabelEditor(targets,index,batch){
+ if(busy||!targets.length)return;
+ const name='ラベル'+(index+1);
+ imageLabelEditor.show({
+  name:batch?name+'を一括編集':targets[0].item.name+'の'+name,
+  batch,values:targets.map(({item,id})=>findPanelLabel(item.settings,id)),
+  onApply(patch){
+   if(busy||targets.some(({item})=>!items.includes(item)))throw Error('編集対象の画像を選び直してください。');
+   const updates=targets.map(({item,id})=>({item,settings:prepareImageLabelEdit(item,id,patch)}));
+   applyPanelLabelUpdates(updates);
+  }
+ });
+}
+imageTable=new ImageSettingsTable({items:()=>items,current:()=>current,busy:()=>busy,edit:editImageTable,
+ select:item=>action(()=>selectItem(item)),addLabel:item=>addPanelLabel([item],item),openLabels:openImageLabelEditor,notify});
 imageOverview=new ImageOverview($('imageOverview'),{items:()=>items,current:()=>current,busy:()=>busy,planOptions:labelPlanOptions,select:item=>action(()=>selectItem(item))});
 appUpdater=new AppUpdater({version:APP_VERSION,busy:()=>busy||projectSaving,versionChecking:()=>projectVersionChecking,hasWork:()=>!!items.length,lock:setBusy,capture:captureUpdateSession,restore:restoreUpdateSession,backup:downloadUpdateBackup,notify});
 setBusy(false);
@@ -1774,7 +1792,7 @@ function workspaceLogicalState(){
   projectName,baseline:figureBridgeBaseline?{content:figureBridgeBaseline.content,activeId:figureBridgeBaseline.activeId,files:figureBridgeBaseline.files.map(file=>[file.name,file.size,file.type,file.lastModified])}:null};
 }
 function figureWorkspaceSignature(){return JSON.stringify(workspaceLogicalState());}
-function workspaceReady(){if(busy||projectSaving||imageTable?.editing||drag||cropStart||annotationUI?.gesture||figureStudioDirectSender?.sender.busy)throw Error('MiFiToの処理またはドラッグが完了してから保存・復元してください。');}
+function workspaceReady(){if($('imageTableLabelEditor')?.open)throw Error('パネルラベルの編集を適用またはキャンセルしてください。');if(busy||projectSaving||imageTable?.editing||drag||cropStart||annotationUI?.gesture||figureStudioDirectSender?.sender.busy)throw Error('MiFiToの処理またはドラッグが完了してから保存・復元してください。');}
 function checkWorkspaceRawInputs(){for(const input of document.querySelectorAll('input'))if(input.validity?.badInput)throw Error(`${input.getAttribute('aria-label')||input.closest('label')?.textContent.trim()||'数値入力'}の入力途中の数値を確定するか、空欄にしてから保存してください。`);}
 function stripWorkspaceHandles(state){
  const seen=new WeakSet(),keys=new Set(['projectHandle','saveDirectory','sourceHandle','sourceDirectory']);
@@ -1819,6 +1837,7 @@ function validateMiFiToWorkspaceState(snapshot){
   const history=item.history;if(!history||!list(history.entries,100)||!history.entries.length||!Number.isInteger(history.index)||!history.entries[history.index]||!Number.isInteger(history.limit)||history.limit<1||history.limit>100)fail();
   for(const entry of history.entries){validateSettings(entry,item.width,item.height);entries.add(entry);}
   for(const key of workspaceTableFields)inputIds.add(`imageTable_${item.id}_${key.replace('.','_')}`);
+  if(item.settings.additionalPanelLabels?.length)for(const path of additionalLabelTablePaths(item.settings))inputIds.add(imageTableInputId(item.id,path));
  }
  for(const kind of ['undo','redo']){
   if(!state.transactions||!list(state.transactions[kind],10000))fail();

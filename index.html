@@ -8,9 +8,10 @@
   <meta name="application-name" content="MiFiTo">
   <title>MiFiTo · Microscopy Figure Tools</title>
   <link rel="icon" type="image/svg+xml" href="./assets/mifito.svg">
-  <link rel="stylesheet" href="./styles.css?v=91e15be186ec">
+  <link rel="stylesheet" href="./styles.css?v=c77e6e836e9b">
+  <link rel="stylesheet" href="./label-table.css?v=label-tables-1">
   <link rel="stylesheet" href="./colors.css?v=unified-palette-1">
-  <script type="module" src="./release-loader.mjs?v=release-gate-1" data-release-app="mifito" data-release-version="1.9.41" data-release-build="91e15be186ec" data-release-entry="./app.js?v=91e15be186ec"></script>
+  <script type="module" src="./release-loader.mjs?v=release-gate-1" data-release-app="mifito" data-release-version="1.9.42" data-release-build="c77e6e836e9b" data-release-entry="./app.js?v=c77e6e836e9b"></script>
 </head>
 <body>
   <header class="app-header">
@@ -257,6 +258,15 @@
         <div class="image-table-heading"><h2 id="imageTableTitle">画像設定表</h2><output id="imageTableSummary" aria-live="polite"></output><button id="toggleImageTable" class="button quiet" aria-label="画像設定表を閉じる" aria-expanded="true" aria-controls="imageTableContent">−</button></div>
         <div id="imageTableContent"><div class="image-table-toolbar"><label class="check"><input id="imageTableDetails" type="checkbox">詳細列を表示</label><span>変更はその行の画像だけに適用します。</span></div>
           <div class="image-table-scroll" tabindex="0" role="region" aria-label="画像の設定表（横・縦にスクロールできます）"><table id="imageSettingsTable" data-details="false" aria-label="各画像の設定一覧"><thead id="imageTableHead"></thead><tbody id="imageTableBody"></tbody></table></div>
+<dialog id="imageTableLabelEditor" class="label-table-dialog" aria-labelledby="imageTableLabelEditor-title">
+  <form>
+    <div class="dialog-heading"><h2 id="imageTableLabelEditor-title" data-label-title>パネルラベルの編集</h2></div>
+    <p class="label-editor-note" data-label-note hidden></p>
+    <div class="label-editor-grid" data-label-fields></div>
+    <p class="label-editor-error" data-label-error role="alert" hidden></p>
+    <div class="label-editor-actions"><button type="button" class="button" data-label-cancel>キャンセル</button><button type="submit" class="button primary">適用</button></div>
+  </form>
+</dialog>
         </div>
       </section>
     </section>
