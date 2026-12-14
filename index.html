@@ -8,10 +8,10 @@
   <meta name="application-name" content="MiFiTo">
   <title>MiFiTo · Microscopy Figure Tools</title>
   <link rel="icon" type="image/svg+xml" href="./assets/mifito.svg">
-  <link rel="stylesheet" href="./styles.css?v=7c3bf51e5a84">
+  <link rel="stylesheet" href="./styles.css?v=50f90a982369">
   <link rel="stylesheet" href="./label-table.css?v=label-row-1">
   <link rel="stylesheet" href="./colors.css?v=unified-palette-1">
-  <script type="module" src="./release-loader.mjs?v=release-gate-1" data-release-app="mifito" data-release-version="1.9.43" data-release-build="7c3bf51e5a84" data-release-entry="./app.js?v=7c3bf51e5a84"></script>
+  <script type="module" src="./release-loader.mjs?v=release-gate-1" data-release-app="mifito" data-release-version="1.9.44" data-release-build="50f90a982369" data-release-entry="./app.js?v=50f90a982369"></script>
 </head>
 <body>
   <header class="app-header">
@@ -22,14 +22,14 @@
     <div class="header-actions" role="group" aria-label="プロジェクトと設定">
       <span class="privacy" title="画像はブラウザ内で処理します。外部には送信しません。" aria-label="画像はブラウザ内で処理"><span class="dot"></span>画像はブラウザ内で処理</span>
       <button id="newProjectButton" class="button quiet" title="新しい作業を始めます（Ctrl/Cmd＋N）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H5v20h14V7l-5-5v5h5M8 14h8m-4-4v8"/></svg>新規プロジェクト</button>
-      <button id="openProjectButton" class="button quiet" title="元画像と編集設定をまとめて開きます（Ctrl/Cmd＋O）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>プロジェクトを開く</button>
+      <button id="openProjectButton" class="button quiet" title="プロジェクトまたは設定JSONを開きます（Ctrl/Cmd＋O）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>プロジェクトを開く</button>
       <div id="projectSaveDropdown" class="project-save-dropdown">
         <div class="project-save-split"><button id="saveProjectButton" class="button primary" title="一覧の全画像と編集設定をまとめて保存します（Ctrl/Cmd＋S）" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span id="projectSaveButtonLabel">プロジェクトを保存</span></button><button id="projectSaveMenuButton" class="button primary" aria-label="プロジェクト保存のその他の操作" aria-expanded="false" aria-controls="projectSaveMenu" disabled>▾</button></div>
         <div id="projectSaveMenu" class="header-menu" hidden><button id="saveProjectAsButton" class="button quiet" disabled>名前を付けて保存…</button></div>
       </div>
-      <input id="projectInput" type="file" accept=".mifito" aria-label="プロジェクトを開く" hidden>
-      <button id="openSettingsButton" class="button quiet" title="設定JSONを開きます。先に元画像を開いてください（Ctrl/Cmd＋Shift＋O）" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>設定を開く</button>
-      <input id="settingsInput" type="file" accept=".json,application/json" aria-label="設定を開く" hidden disabled>
+      <input id="projectInput" type="file" accept=".mifito,.json" aria-label="プロジェクトを開く" hidden>
+      <button id="openSettingsButton" class="button quiet" title="デスクトップ版・Web版の設定JSONを開きます。元画像は後から選べます（Ctrl/Cmd＋Shift＋O）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>設定を開く</button>
+      <input id="settingsInput" type="file" accept=".json,application/json" aria-label="設定を開く" hidden multiple>
       <div id="settingsSaveDropdown" class="settings-save-dropdown">
         <button id="settingsSaveMenuButton" class="button quiet" aria-expanded="false" aria-controls="settingsSaveMenu" title="画像を含めず、設定JSONのみを保存します（Ctrl/Cmd＋Shift＋S）" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>設定を保存<span class="save-menu-arrow" aria-hidden="true">▾</span></button>
         <div id="settingsSaveMenu" class="header-menu" role="group" aria-label="保存する設定" hidden>
@@ -45,7 +45,7 @@
     <aside id="settingsPanel" class="sidebar" aria-label="画像と編集設定">
       <section class="file-section">
         <div class="section-heading"><h2>画像</h2><span id="fileCount" class="badge">0</span></div>
-        <label class="button primary file-button" title="画像を複数選択できます。プレビューへのドラッグ＆ドロップでも開けます（Ctrl/Cmd＋Alt＋O）">＋ 画像を開く<input id="imageInput" type="file" multiple accept=".png,.jpg,.jpeg,.bmp,.tif,.tiff,.svg" aria-label="画像を開く"></label>
+        <label class="button primary file-button" title="画像と設定JSONを複数選択できます。ドラッグ＆ドロップでも開けます（Ctrl/Cmd＋Alt＋O）">＋ 画像を開く<input id="imageInput" type="file" multiple accept=".png,.jpg,.jpeg,.bmp,.tif,.tiff,.svg,.json" aria-label="画像を開く"></label>
         <div class="file-tools"><button id="openSourceFolder" class="button quiet small" hidden>フォルダから開く</button><label class="button quiet small file-button">フォルダを選ぶ<input id="folderInput" type="file" webkitdirectory multiple aria-label="フォルダを選ぶ"></label></div>
         <div class="sample-actions"><button id="demoButton" class="button">サンプルを選ぶ</button><button id="multiDemoButton" class="button">3枚セットを試す</button></div>
         <p class="hint">6種類の模擬画像から選択。1枚／同じスケールの3枚セット。</p>
@@ -237,7 +237,7 @@
       <div class="preview-surface">
       <div id="previewShell" class="preview-shell">
       <div id="previewArea" class="preview-area">
-        <div id="emptyState" class="empty-state"><div class="empty-art"><span class="sample-cell one"></span><span class="sample-cell two"></span><span class="sample-cell three"></span><span class="sample-bar"></span></div><h1>画像プレビュー</h1><button id="emptyOpenButton" class="button primary">画像を開いて始める</button><div class="sample-actions"><button id="emptySingleDemoButton" class="button">サンプルを選ぶ</button><button id="emptyDemoButton" class="button">3枚で一括処理を試す</button></div><p class="hint">細胞・SEM・AFM・位相マップ・計測注釈の模擬画像を試せます。</p></div>
+        <div id="emptyState" class="empty-state"><div class="empty-art"><span class="sample-cell one"></span><span class="sample-cell two"></span><span class="sample-cell three"></span><span class="sample-bar"></span></div><h1>画像プレビュー</h1><button id="emptyOpenButton" class="button primary">画像を開いて始める</button><div class="sample-actions"><button id="emptySingleDemoButton" class="button">サンプルを選ぶ</button><button id="emptyDemoButton" class="button">3枚で一括処理を試す</button></div><p class="hint">細胞・SEM・AFM・位相マップ・計測注釈の模擬画像を試せます。</p><p class="hint" id="emptySettingsHint">元画像と設定JSONを一緒にドロップできます。</p></div>
         <div id="canvasFrame" class="canvas-frame" hidden><canvas id="preview" role="img" aria-label="処理後画像のプレビュー" tabindex="0"></canvas></div>
         <div id="imageOverview" class="image-overview" role="group" aria-label="全画像の処理後プレビュー" hidden></div>
       </div>
@@ -278,6 +278,15 @@
     <p class="sample-note">3枚セット内は画像サイズ・校正・カラーバー範囲が共通です。別の種類を選ぶと現在の画像を置き換えます。</p>
     <div id="sampleConfirm" class="sample-confirm" role="alert" hidden><p id="sampleConfirmMessage"></p><div><button id="cancelSampleSwitch" class="button">戻る</button><button id="confirmSampleSwitch" class="button primary">保存せずに切り替える</button></div></div>
     <p id="sampleStatus" role="status" aria-live="polite"></p><div id="sampleList" class="sample-list"></div>
+  </dialog>
+  <dialog id="settingsSourceDialog" class="settings-source-dialog" aria-labelledby="settingsSourceTitle" aria-describedby="settingsSourceHint">
+    <div class="dialog-heading"><h2 id="settingsSourceTitle">設定JSONの元画像を選択</h2><button id="cancelSettingsSource" type="button" class="button quiet">キャンセル</button></div>
+    <p id="settingsSourceHint">元画像を選ぶと、トリミングや校正、ラベルを復元します。</p>
+    <ul id="settingsSourceList" aria-label="必要な元画像"></ul>
+    <button id="chooseSettingsSource" type="button" class="button primary">元画像を開く</button>
+    <input id="settingsSourceInput" type="file" accept=".png,.jpg,.jpeg,.bmp,.tif,.tiff,.svg" multiple hidden>
+    <p class="hint" id="settingsSourceDropHint">ここに元画像をドロップすることもできます。複数選択可。</p>
+    <p id="settingsSourceError" role="alert" hidden></p>
   </dialog>
   <dialog id="newProjectDialog" class="new-project-dialog" aria-labelledby="newProjectTitle" aria-describedby="newProjectMessage">
     <div class="dialog-heading"><h2 id="newProjectTitle">新規プロジェクト</h2><button id="closeNewProjectDialog" class="button quiet" aria-label="新規作成をキャンセル">閉じる</button></div>
@@ -323,7 +332,7 @@
     <div class="save-actions"><button id="exportButton" class="button primary" disabled>この画像を保存</button><button id="cancelBatchButton" class="button" hidden>中止</button></div>
   </dialog>
   <div id="status" class="toast" role="status" aria-live="polite" hidden></div>
-  <dialog id="helpDialog"><div class="dialog-heading"><h2>使い方</h2><button id="closeHelpButton" class="tool" aria-label="使い方を閉じる">✕</button></div><ol><li>画像を開きます。複数選択やフォルダ選択にも対応しています。</li><li>「測定」で2点をクリック、またはドラッグします。既知の長さを入力して校正します。</li><li>「トリミング」で範囲を選ぶか、「画像幅を使う」「画像高さを使う」を選び、適用します。</li><li>スケールバーとラベルを設定します。注釈は「配置」で、画像内・画像外の領域をドラッグできます。</li><li>プレビューを確認して保存します。プレビュー上部の「この画像を保存」または「一括保存」を押し、形式と保存先を指定します。保存形式はチェックボックスで複数選択できます。解像度はプレビュー右上で選び、保存とコピーに共通で使います。設定JSONは初期状態で保存します。PNG/TIFFは標準600 dpiで、文字とバーを保存解像度で直接描画します。ZIPにはまとめません。</li></ol><p>PC用の画面です。左の設定欄と右のプレビューを並べて操作します。表示倍率は＋／−ボタンや倍率選択で変更できます。画像を拡大したときは「配置」で注釈以外の部分をドラッグして移動します。</p><p>Ctrl/Cmd+Z：戻す · Ctrl/Cmd+Shift+Z：やり直す · Esc：選択を取り消す</p><p><kbd>Shift+L</kbd>で、表示がオンの空欄のパネルラベルに連番を付けます。「チェックした画像だけに適用」がオンのときは、その画像が対象になります。</p><p>画像は外部へ送信しません。未保存のプロジェクトがある場合、タブやウィンドウの終了・ブラウザ更新前に確認します。確認の文言はブラウザによって異なります。画像の保存やコピーではプロジェクトを保存した扱いにはなりません。ページを閉じると編集内容は失われます。画像を含めて再開する場合は、ヘッダーの「プロジェクトを保存」を使ってください。保存した.mifitoを「プロジェクトを開く」で選ぶと、元画像・校正・トリミング・ラベル・一覧順序・処理対象を復元します。Undo／Redoの履歴と保存先フォルダの権限は復元しません。設定JSONはヘッダーの「設定を開く・保存」から操作します。保存時は「この画像の設定」または「一覧の設定」を選びます。Python版の画像設定・一覧セッションJSONも読み込めます。元画像を先に開いてください。</p><p>TIFFは最初のページを8-bit RGBAに変換します。16-bitの原データや多ページ・特殊なTIFFの保持を目的とする処理には使わないでください。図中文字はArialです。Arialがない端末では代替フォントになります。SVGの文字は閲覧先のフォントに依存し、PDFの文字は画像として保存します。</p><p>PPTXは新しいファイルとして保存します。起動中のPowerPointへの直接送信には対応していません。パネルラベル・補足文字・テキスト注釈にはStudioと同じTeX構文を使えます（例：CeO$_2$、$\frac{a}{b}$）。ダブルクリックした文字編集パネルで入力形式・フォント・文字色を変更できます。数式を含むPPTXの編集可能ラベルはSVGとして配置します。</p><p>マップのカラーバーは「6 マップのカラーバー」で追加します。表示はバーのみ・マップ名と単位・単位のみから選べます。マップ名、単位、値の範囲は自由に変更できます。目盛りは線形です。元画像の色・測定値は変更しないため、元のマップに合わせて設定してください。「画像から配色を推定」で元画像の色に近い配色を選べます。判別できない場合は設定を変更しません。最小・最大値・単位・配色の向きは元のマップで確認してください。文字サイズはスケールバーと共通です。配色はGwyddion.net・MetroPro再現を含む標準8種類のほか、文字や目盛りを除いたバー画像（PNG・JPEG・WebP）、Gwyddionのgradient、CSV・JSONを読み込めます。読み込んだ配色も画像ごとにプロジェクトへ保存します。</p><p><a href="./COLORBAR_PALETTES.md" target="_blank" rel="noopener">カラーバー配色の出典と利用条件</a></p><a href="./THIRD_PARTY_NOTICES.txt" target="_blank" rel="noopener">使用ライブラリとライセンス</a></dialog>
+  <dialog id="helpDialog"><div class="dialog-heading"><h2>使い方</h2><button id="closeHelpButton" class="tool" aria-label="使い方を閉じる">✕</button></div><ol><li>画像を開きます。複数選択やフォルダ選択にも対応しています。</li><li>「測定」で2点をクリック、またはドラッグします。既知の長さを入力して校正します。</li><li>「トリミング」で範囲を選ぶか、「画像幅を使う」「画像高さを使う」を選び、適用します。</li><li>スケールバーとラベルを設定します。注釈は「配置」で、画像内・画像外の領域をドラッグできます。</li><li>プレビューを確認して保存します。プレビュー上部の「この画像を保存」または「一括保存」を押し、形式と保存先を指定します。保存形式はチェックボックスで複数選択できます。解像度はプレビュー右上で選び、保存とコピーに共通で使います。設定JSONは初期状態で保存します。PNG/TIFFは標準600 dpiで、文字とバーを保存解像度で直接描画します。ZIPにはまとめません。</li></ol><p>PC用の画面です。左の設定欄と右のプレビューを並べて操作します。表示倍率は＋／−ボタンや倍率選択で変更できます。画像を拡大したときは「配置」で注釈以外の部分をドラッグして移動します。</p><p>Ctrl/Cmd+Z：戻す · Ctrl/Cmd+Shift+Z：やり直す · Esc：選択を取り消す</p><p><kbd>Shift+L</kbd>で、表示がオンの空欄のパネルラベルに連番を付けます。「チェックした画像だけに適用」がオンのときは、その画像が対象になります。</p><p>画像は外部へ送信しません。未保存のプロジェクトがある場合、タブやウィンドウの終了・ブラウザ更新前に確認します。確認の文言はブラウザによって異なります。画像の保存やコピーではプロジェクトを保存した扱いにはなりません。ページを閉じると編集内容は失われます。画像を含めて再開する場合は、ヘッダーの「プロジェクトを保存」を使ってください。保存した.mifitoを「プロジェクトを開く」で選ぶと、元画像・校正・トリミング・ラベル・一覧順序・処理対象を復元します。Undo／Redoの履歴と保存先フォルダの権限は復元しません。設定JSONはヘッダーの「設定を開く・保存」から操作します。保存時は「この画像の設定」または「一覧の設定」を選びます。デスクトップ版の設定JSONや一覧の設定も使えます。JSONと元画像を一緒にドロップするか、「設定を開く」でJSONを選んでから元画像を指定します。</p><p>TIFFは最初のページを8-bit RGBAに変換します。16-bitの原データや多ページ・特殊なTIFFの保持を目的とする処理には使わないでください。図中文字はArialです。Arialがない端末では代替フォントになります。SVGの文字は閲覧先のフォントに依存し、PDFの文字は画像として保存します。</p><p>PPTXは新しいファイルとして保存します。起動中のPowerPointへの直接送信には対応していません。パネルラベル・補足文字・テキスト注釈にはStudioと同じTeX構文を使えます（例：CeO$_2$、$\frac{a}{b}$）。ダブルクリックした文字編集パネルで入力形式・フォント・文字色を変更できます。数式を含むPPTXの編集可能ラベルはSVGとして配置します。</p><p>マップのカラーバーは「6 マップのカラーバー」で追加します。表示はバーのみ・マップ名と単位・単位のみから選べます。マップ名、単位、値の範囲は自由に変更できます。目盛りは線形です。元画像の色・測定値は変更しないため、元のマップに合わせて設定してください。「画像から配色を推定」で元画像の色に近い配色を選べます。判別できない場合は設定を変更しません。最小・最大値・単位・配色の向きは元のマップで確認してください。文字サイズはスケールバーと共通です。配色はGwyddion.net・MetroPro再現を含む標準8種類のほか、文字や目盛りを除いたバー画像（PNG・JPEG・WebP）、Gwyddionのgradient、CSV・JSONを読み込めます。読み込んだ配色も画像ごとにプロジェクトへ保存します。</p><p><a href="./COLORBAR_PALETTES.md" target="_blank" rel="noopener">カラーバー配色の出典と利用条件</a></p><a href="./THIRD_PARTY_NOTICES.txt" target="_blank" rel="noopener">使用ライブラリとライセンス</a></dialog>
   <dialog id="updateDialog" class="save-dialog" aria-labelledby="updateTitle">
     <div class="dialog-heading"><h2 id="updateTitle">アプリの更新</h2><button id="closeUpdateDialog" class="button quiet">閉じる</button></div>
     <p id="updateMessage" role="status" aria-live="polite"></p>

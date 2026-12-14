@@ -223,6 +223,14 @@ dialog::backdrop{background:#263f3555}
 .movable-dialog .dialog-heading:focus-visible{outline:2px solid var(--green);outline-offset:4px;border-radius:4px}
 .dialog-dragging .dialog-heading{cursor:grabbing}
 #annotationEditor::backdrop,#color-panel::backdrop{background:transparent}
+.settings-source-dialog{width:min(480px,92vw)}
+.settings-source-dialog h2{font-size:16px;margin:0}
+.settings-source-dialog ul{list-style:none;padding:0;max-height:36vh;overflow:auto;margin:14px 0 18px}
+.settings-source-dialog li{display:flex;align-items:baseline;gap:12px;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.settings-source-dialog li span{flex:none;color:var(--muted);font-variant-numeric:tabular-nums}
+#chooseSettingsSource{width:100%}
+.settings-source-dialog .hint{margin:6px 0 0;text-align:center}
+#settingsSourceError{color:#b3261e;overflow-wrap:anywhere;margin:10px 0 0}
 .new-project-dialog{width:min(460px,90vw)}
 .new-project-dialog h2{margin:0}
 .new-project-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}

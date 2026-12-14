@@ -8,7 +8,8 @@ import {setupFigureBridge,getFigureBridgeContext} from './bridge-host.mjs?v=28eb
 import {createDirectSender,setupDirectSendButton} from './direct-transfer.mjs?v=workspace-update-v0715-2';
 import {readMifitoIdentity,mergeMifitoBaseline,createMifitoAcknowledgements} from './mifito-sync.mjs?v=28eb72d1ad1d';
 import { compactHelp, documentSaver, filePickerOptions } from './ui-common.js?v=b307f808f67c';
-import { History, LIMITS, calibrationFromPoints, clamp, copy, cropFromPoints, cropPointer, defaultSettings, dimensionCrop, editCrop, fitCropAspect, parseProject, parseSession, positive, rasterMetrics, serializeProject, sessionProject, validateCrop, validateSettings, viewToImage } from './core.js?v=studio-font-size-1';
+import { readSettingsFiles, matchSettingsImages, checkSettingsImages, checkSettingsSize } from './settings-import.mjs?v=50f90a982369';
+import { History, LIMITS, calibrationFromPoints, clamp, copy, cropFromPoints, cropPointer, defaultSettings, dimensionCrop, editCrop, fitCropAspect, positive, rasterMetrics, serializeProject, sessionProject, validateCrop, validateSettings, viewToImage } from './core.js?v=studio-font-size-1';
 import { SUPPORTED, canvasBlob, decodeImage, download, downloadAll, clearDownloads, releaseImage, thumbnail } from './io.js?v=studio-font-size-1';
 import { buildPlan, paint } from './render.js?v=studio-font-size-1';
 import { batchExport, exportImage } from './export.js?v=studio-font-size-1';
@@ -17,12 +18,12 @@ import { ensureWritable, writeFile, readFolder, imagePickerOptions, directoryPic
 import { panelNumbering, numberedLabel, labelSequenceChanges } from './label-numbering.js?v=studio-font-size-1';
 import {MAX_PANEL_LABELS, PRIMARY_LABEL_ID, panelLabels, panelLabelId, findPanelLabel, nextLabelAnchor} from './panel-labels.js?v=ffbc761e0d41';
 import { createProject, readProject } from './project.js?v=studio-font-size-1';
-import { APP_VERSION, WorkSaveState, workspaceSnapshot } from './work-state.js?v=label-row-1';
+import { APP_VERSION, WorkSaveState, workspaceSnapshot } from './work-state.js?v=50f90a982369';
 import { cropConflicts, prepareCrop, SettingsTransactions } from './crop-workflow.js?v=studio-font-size-1';
 import { prepareScaleBar } from './bar-workflow.js?v=studio-font-size-1';
 import { prepareCalibration } from './calibration-workflow.js?v=studio-font-size-1';
 import { prepareMapRange, prepareMapDesign } from './map-workflow.js?v=studio-font-size-1';
-import { AppUpdater, APP_BUILD } from './app-update.js?v=label-row-1';
+import { AppUpdater, APP_BUILD } from './app-update.js?v=50f90a982369';
 import { ImageOverview } from './overview.js?v=studio-font-size-1';
 import { ImageSettingsTable, prepareImageTableEdit, prepareImageLabelEdit, imageLabelEditorFields, additionalLabelTablePaths, imageTableInputId } from './image-table.js?v=label-row-1';
 import {createLabelTableEditor} from './label-table-ui.mjs?v=label-tables-1';
@@ -283,7 +284,8 @@ function setBusy(value) {
   $('saveProjectButton').disabled=value||!items.length;
   $('projectSaveMenuButton').disabled=$('saveProjectAsButton').disabled=value||!items.length;
   if(value||!items.length)closeProjectSaveMenu();
-  for(const id of ['settingsInput','openSettingsButton','settingsSaveMenuButton','saveSettingsButton','saveSessionButton'])$(id).disabled=value||!current;
+  $('settingsInput').disabled=$('openSettingsButton').disabled=value;
+  for(const id of ['settingsSaveMenuButton','saveSettingsButton','saveSessionButton'])$(id).disabled=value||!current;
   if(value||!current)closeSettingsSaveMenu();
   $('saveDpi').disabled=value||!current;
   syncStudioSizeControls();
@@ -524,6 +526,17 @@ function activateItem(item,decoded) {
   if (decoded.note) notify(decoded.note);
 }
 
+async function createImageItem(file, decoded, settings) {
+  const id=crypto.randomUUID();
+  return {
+    id, figureStudioImageId:id, name:file.name, file, enabled:true,
+    sourceDirectory:sourceFolders.get(file)||null, sourceHandle:sourceHandles.get(file)||null,
+    width:decoded.width, height:decoded.height, thumbnail:await thumbnail(decoded.source),
+    settings, history:new History(settings), barVisible:settings.scaleBar.visible,
+    labelVisible:settings.panelLabel.visible, labelText:settings.panelLabel.text, subtext:settings.panelLabel.subtext
+  };
+}
+
 async function addFiles(files) {
   const valid = [...files].filter(file => SUPPORTED.test(file.name)), errors = [], added = [];
   if (!valid.length) throw new Error('PNG / JPEG / BMP / SVG / TIFFの画像を選択してください。');
@@ -540,8 +553,7 @@ async function addFiles(files) {
         settings.additionalPanelLabels=copy(current.settings.additionalPanelLabels??[]).map(label=>({...label,position:null}));
         settings.output=copy(current.settings.output);
       }
-      const imageId=crypto.randomUUID();
-      const item = { id:imageId,figureStudioImageId:imageId, name: file.name, file, sourceDirectory:sourceFolders.get(file)||null, sourceHandle:sourceHandles.get(file)||null, width: decoded.width, height: decoded.height, thumbnail: await thumbnail(decoded.source), settings, history: new History(settings), enabled: true,barVisible:true,labelVisible:true,labelText:'',subtext:'' };
+      const item = await createImageItem(file,decoded,settings);
       items.push(item); added.push(item); total += file.size;
     } catch (error) { errors.push(`${file.name}：${error.message}`); }
     finally { if (decoded) releaseImage(decoded.source); }
@@ -872,18 +884,31 @@ for (const input of document.querySelectorAll('[data-setting]')) {
   try { if (!input.checkValidity()) throw new Error('入力値が範囲外です。'); commit(settings,section==='mapColorbar'&&['min','max'].includes(key)?'mapRange':['scaleBar','panelLabel','output'].includes(section)&&!['visible','text','subtext'].includes(key)?section:null); if(section==='cropOptions') updateAspectPreview(); } catch (error) { notify(error.message, true); syncInputs(); }
   });
 }
-for (const id of ['imageInput', 'folderInput']) $(id).addEventListener('change', () => { const files = [...$(id).files]; $(id).value = ''; action(async()=>{const added=await addFiles(files);if(added.length&&folderSupported){$('saveDestination').value='source';refreshSaveUI();}}); });
+async function filesFromHandles(handles) {
+  const files=[];
+  for (const handle of handles) {
+    const file=await handle.getFile();
+    sourceHandles.set(file,handle);
+    files.push(file);
+  }
+  return files;
+}
+
+for (const id of ['imageInput', 'folderInput']) $(id).addEventListener('change', () => {
+  const files = [...$(id).files]; $(id).value = '';
+  // Folder selection only imports images, never every JSON in the folder.
+  if (files.length) action(()=>openDroppedFiles(id==='folderInput' ? files.filter(file=>SUPPORTED.test(file.name)) : files));
+});
 $('imageInput').addEventListener('click',event=>{
   if(typeof window.showOpenFilePicker!=='function')return;
   event.preventDefault();action(async()=>{
+    const options=imagePickerOptions();
+    options.types[0].description='画像・設定JSON';
+    options.types[0].accept['application/json']=['.json'];
     let handles;
-    try{handles=await window.showOpenFilePicker(imagePickerOptions());}
+    try{handles=await window.showOpenFilePicker(options);}
     catch(error){if(error.name==='AbortError')return;throw error;}
-    const files=[];
-    for(const handle of handles){const file=await handle.getFile();sourceHandles.set(file,handle);files.push(file);}
-    const added=await addFiles(files);
-    if(saveDirectory)await rememberSourceDirectory(added,saveDirectory);
-    if(added.length){$('saveDestination').value=folderSupported?'source':'download';refreshSaveUI();}
+    await openDroppedFiles(await filesFromHandles(handles));
   });
 });
 $('emptyOpenButton').addEventListener('click', () => $('imageInput').click());
@@ -1005,21 +1030,33 @@ document.addEventListener('keydown', event => {
 document.addEventListener('keyup',event=>{if(event.code==='Space'){spacePan=false;canvas.style.cursor=tool==='move'?'default':'crosshair';}});
 window.addEventListener('blur',()=>{spacePan=false;});
 for (const eventName of ['dragenter', 'dragover']) $('previewArea').addEventListener(eventName, event => { if (event.dataTransfer.types.includes('Files')) { event.preventDefault(); event.dataTransfer.dropEffect = 'copy'; } });
-$('previewArea').addEventListener('drop',event=>{
-  event.preventDefault();event.stopPropagation();if(!busy)action(()=>openDroppedFiles([...event.dataTransfer.files]));
-});
-async function openDroppedFiles(files){
-  if(files.length===1&&/\.mifito$/i.test(files[0].name))return openProject(files[0]);
-  if(files.length===1&&/\.json$/i.test(files[0].name)){
-    if(!current)throw new Error('設定を開く前に画像を開いてください。');
-    return openSettingsFile(files[0]);
+async function openDroppedFiles(files) {
+  if (files.length===1 && /\.mifito$/i.test(files[0].name)) return openProject(files[0]);
+  const json=files.filter(file=>/\.json$/i.test(file.name));
+  if (json.length) {
+    if (files.some(file=>/\.mifito$/i.test(file.name))) throw Error('プロジェクトと設定JSONは別々に開いてください。');
+    return openSettingsFiles(json,files.filter(file=>SUPPORTED.test(file.name)));
   }
   const added=await addFiles(files);
+  if(saveDirectory)await rememberSourceDirectory(added,saveDirectory);
   if(added.length){$('saveDestination').value=folderSupported?'source':'download';refreshSaveUI();}
+}
+
+async function droppedFiles(transfer) {
+  const files=[...transfer.files];
+  const entries=[...transfer.items].filter(entry=>entry.kind==='file');
+  await Promise.all(entries.map(async(entry,index)=>{
+    try {
+      const handle=await entry.getAsFileSystemHandle?.();
+      if (handle?.kind==='file' && handle.name===files[index]?.name) sourceHandles.set(files[index],handle);
+    } catch { /* A plain File is sufficient for importing. */ }
+  }));
+  return files;
 }
 window.addEventListener('dragover',event=>event.preventDefault());
 window.addEventListener('drop',event=>{
-  event.preventDefault();if(!busy)action(()=>openDroppedFiles([...event.dataTransfer.files]));
+  event.preventDefault();
+  if(!busy && event.dataTransfer.files.length) action(async()=>openDroppedFiles(await droppedFiles(event.dataTransfer)));
 });
 document.addEventListener('paste', event => {
   if (busy || event.target.matches('input, textarea')) return;
@@ -1133,7 +1170,7 @@ $('newProjectButton').addEventListener('click',()=>{
 for(const id of ['closeNewProjectDialog','cancelNewProjectButton'])$(id).addEventListener('click',()=>$('newProjectDialog').close());
 $('discardProjectButton').addEventListener('click',newProject);
 $('openProjectButton').addEventListener('click',()=>{if(!busy)$('projectInput').click();});
-$('openSettingsButton').addEventListener('click',()=>{if(!busy&&current)$('settingsInput').click();});
+$('openSettingsButton').addEventListener('click',()=>{if(!busy)$('settingsInput').click();});
 function closeSettingsSaveMenu(){
   $('settingsSaveMenu').hidden=true;$('settingsSaveMenuButton').setAttribute('aria-expanded','false');
 }
@@ -1288,14 +1325,14 @@ $('projectInput').addEventListener('click',event=>{
   if(typeof window.showOpenFilePicker!=='function')return;
   event.preventDefault();action(async()=>{
     let handle;
-    try{[handle]=await window.showOpenFilePicker({...filePickerOptions('mifito-images','MiFiToプロジェクト',{'application/octet-stream':['.mifito']},saveDirectory||current?.sourceDirectory||current?.sourceHandle||projectHandle),multiple:false});}
+    try{[handle]=await window.showOpenFilePicker({...filePickerOptions('mifito-images','MiFiToプロジェクト・設定JSON',{'application/octet-stream':['.mifito'],'application/json':['.json']},saveDirectory||current?.sourceDirectory||current?.sourceHandle||projectHandle),multiple:false});}
     catch(error){if(error.name==='AbortError')return;throw error;}
-    const file=await handle.getFile();sourceHandles.set(file,handle);await openProject(file);
+    await openDroppedFiles(await filesFromHandles([handle]));
   });
 });
 $('projectInput').addEventListener('change',()=>{
   const file=$('projectInput').files[0];$('projectInput').value='';
-  if(file)action(()=>openProject(file));
+  if(file)action(()=>openDroppedFiles([file]));
 });
 async function openProject(file,options={}){
   if(projectVersionChecking)return false;
@@ -1371,29 +1408,119 @@ async function saveSettingsFile(session) {
 $('saveSettingsButton').addEventListener('click',()=>saveSettingsFile(false));
 $('saveSessionButton').addEventListener('click',()=>saveSettingsFile(true));
 $('settingsInput').addEventListener('change', () => {
-  const file=$('settingsInput').files[0];$('settingsInput').value='';
-  if(file)action(()=>openSettingsFile(file));
+  const files=[...$('settingsInput').files];$('settingsInput').value='';
+  if(files.length)action(()=>openSettingsFiles(files));
 });
 $('settingsInput').addEventListener('click',event=>{
   if(typeof window.showOpenFilePicker!=='function')return;
   event.preventDefault();action(async()=>{
-    let handle;
-    try{[handle]=await window.showOpenFilePicker({...filePickerOptions('mifito-images','設定JSON',{'application/json':['.json']},saveDirectory||current?.sourceDirectory||current?.sourceHandle||projectHandle),multiple:false});}
+    const options=filePickerOptions('mifito-images','設定JSON',{'application/json':['.json']},saveDirectory||current?.sourceDirectory||current?.sourceHandle||projectHandle);
+    let handles;
+    try{handles=await window.showOpenFilePicker({...options,multiple:true});}
     catch(error){if(error.name==='AbortError')return;throw error;}
-    await openSettingsFile(await handle.getFile());
+    await openSettingsFiles(await filesFromHandles(handles));
   });
 });
-async function openSettingsFile(file){
-    if (!file) return;if(file.size>4000000)throw new Error('設定JSONが大きすぎます。');const text=await file.text();let data;try{data=JSON.parse(text);}catch{throw new Error('設定JSONを読み取れませんでした。');}
-    if(data?.session_type==='microscopy_batch'){
-      const records=parseSession(data,items);for(const {image,settings,enabled} of records){image.settings=settings;image.history=new History(settings);image.enabled=enabled;image.barVisible=settings.scaleBar.visible;image.labelVisible=settings.panelLabel.visible;image.labelText=settings.panelLabel.text;image.subtext=settings.panelLabel.subtext;image.cropError=null;}
-      const previous=[...items];items.splice(0,items.length,...records.map(r=>r.image));for(const item of previous)if(!items.includes(item))URL.revokeObjectURL(item.thumbnail);
-      await selectItem(items[0]);
-      const formats=restoreExportFormats(data.output_formats??[data.output_format??'.png']);
-      for(const input of document.querySelectorAll('[data-export-format]'))input.checked=formats.includes(input.dataset.exportFormat);
-    }else{const settings=parseProject(data,current);pendingCrop=null;commit(settings);setTool('move');}
-    notify('設定を読み込みました。');
 
+async function chooseSettingsImages(json,records,files,missing) {
+  const dialog=$('settingsSourceDialog'),input=$('settingsSourceInput'),error=$('settingsSourceError');
+  const events=new AbortController(), options={signal:events.signal};
+  let targets=null;
+  const showMissing=images=>{
+    $('settingsSourceList').replaceChildren(...images.map(image=>{
+      const row=document.createElement('li'), size=document.createElement('span');
+      size.textContent=image.width+' × '+image.height+' px';
+      row.append(image.name,size);return row;
+    }));
+  };
+  async function accept(selection) {
+    try {
+      const extra=await selection;
+      if (!dialog.open || options.signal.aborted || !extra.length) return;
+      const next=matchSettingsImages(records,[...files,...extra],items,current);
+      if (next.missing.length===missing.length) throw Error('一覧にある元画像を選んでください。');
+      files=[...files,...extra];missing=next.missing;
+      error.hidden=true;
+      if (missing.length) showMissing(missing);
+      else { targets=next.targets;dialog.close(); }
+    } catch(e) {
+      if (!options.signal.aborted && e.name!=='AbortError') {error.textContent=e.message;error.hidden=false;}
+    }
+  }
+  $('cancelSettingsSource').addEventListener('click',()=>dialog.close(),options);
+  $('chooseSettingsSource').addEventListener('click',async()=>{
+    if(!window.showOpenFilePicker)return input.click();
+    const startIn=sourceHandles.get(json);
+    await accept(window.showOpenFilePicker({...imagePickerOptions(),...(startIn?{startIn}:{})}).then(filesFromHandles));
+  },options);
+  input.addEventListener('change',()=>{void accept([...input.files]);input.value='';},options);
+  dialog.addEventListener('drop',event=>{
+    event.preventDefault();event.stopPropagation();
+    void accept(droppedFiles(event.dataTransfer));
+  },options);
+  try {
+    error.hidden=true;showMissing(missing);
+    showDialog(dialog);
+    await new Promise(resolve=>dialog.addEventListener('close',resolve,{once:true}));
+    return targets;
+  } finally {
+    events.abort();input.value='';
+  }
+}
+
+async function openSettingsFiles(json,files=[]) {
+  const {records,formats,duplicates}=await readSettingsFiles(json);
+  const match=matchSettingsImages(records,files,items,current);
+  const targets=match.missing.length ? await chooseSettingsImages(json[0],records,files,match.missing) : match.targets;
+  if(!targets)return;
+  checkSettingsImages(targets,items);
+
+  // Stage the whole selection before changing the open project or undo history.
+  const added=[],updates=[];
+  let activeDecoded;
+  try {
+    for (const [index,target] of targets.entries()) {
+      const {image,file,settings}=target;
+      notify('元画像を確認しています… '+(index+1)+' / '+targets.length);
+      await prepareStudioFamilies(settings);
+      buildPlan(settings,context);
+      if(target.item)updates.push({item:target.item,settings});
+      if(index && target.item)continue;
+      const decoded=await decodeImage(file,image);
+      try {
+        checkSettingsSize(image,decoded);
+        if(!target.item) {
+          target.item=await createImageItem(file,decoded,settings);
+          added.push(target.item);
+        }
+        if(!index)activeDecoded=decoded;
+      } finally {
+        if(decoded!==activeDecoded)releaseImage(decoded.source);
+      }
+    }
+    if(saveDirectory)await rememberSourceDirectory(added,saveDirectory);
+  } catch(error) {
+    for(const item of added)URL.revokeObjectURL(item.thumbnail);
+    if(activeDecoded)releaseImage(activeDecoded.source);
+    throw error;
+  }
+
+  settingsTransactions.apply(updates,{origin:targets[0].item});
+  for(const {item,settings,enabled} of targets) {
+    if(enabled!==undefined)item.enabled=enabled;
+    item.barVisible=settings.scaleBar.visible;item.labelVisible=settings.panelLabel.visible;
+    item.labelText=settings.panelLabel.text;item.subtext=settings.panelLabel.subtext;item.cropError=null;
+  }
+  if(formats) {
+    // A saved list defines row order. Keep unrelated open images in the project.
+    const ordered=targets.map(target=>target.item);
+    items.splice(0,items.length,...ordered,...items.filter(item=>!ordered.includes(item)));
+    for(const input of document.querySelectorAll('[data-export-format]'))input.checked=formats.includes(input.dataset.exportFormat);
+  } else items.push(...added);
+  if(added.length)$('saveDestination').value=folderSupported?'source':'download';
+  selectedPanelLabelId=PRIMARY_LABEL_ID;
+  activateItem(targets[0].item,activeDecoded);
+  notify(targets.length+'件の設定を読み込みました。'+(duplicates?'重複する設定'+duplicates+'件をまとめました。':''));
 }
 function exportFormats(){const formats=[...document.querySelectorAll('[data-export-format]:checked')].map(input=>input.dataset.exportFormat);if(!formats.length)throw new Error('保存形式を1つ以上選択してください。');return formats;}
 function refreshSaveUI() {
